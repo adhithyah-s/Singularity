@@ -1,0 +1,198 @@
+@font-face {
+  font-family:"Cormorant Garamond"; font-weight:500; font-display:swap;
+  src:url("@fontsource/cormorant-garamond/files/cormorant-garamond-latin-500-normal.woff2") format("woff2");
+}
+@font-face {
+  font-family:"IBM Plex Sans"; font-display:swap;
+  src:url("@fontsource/ibm-plex-sans/files/ibm-plex-sans-latin-400-normal.woff2") format("woff2");
+}
+button,select,input { font-family:"IBM Plex Sans",sans-serif }
+#scenes { gap:12px; min-height:44px }
+#scenes span { font-size:14px; text-transform:uppercase; letter-spacing:.25em }
+#scenes b { margin-left:13px; color:var(--ice); font-size:14px }
+#scenes .arrow { color:var(--ice); width:11px; margin-left:-5px }
+#observatory {
+  position:fixed; inset:auto 0 0; padding:80px 3.4vw 90px;
+  background:linear-gradient(transparent,#03060d75 29%,#03060ddd 76%,var(--night));
+  pointer-events:none; text-shadow:0 2px 8px #000;
+}
+#sceneName {
+  font:500 clamp(46px,5.4vw,82px)/1 "Cormorant Garamond",serif;
+  margin:0; letter-spacing:-.025em; text-shadow:0 2px 22px #000b,0 1px 5px #0007;
+}
+#synopsis { margin:6px 0 18px; color:var(--light); font-size:clamp(15px,1.16vw,19px) }
+.actions { display:flex; gap:10px; align-items:center }
+.actions :is(#hands,#demo,#shareScene),.filmRail>button {
+  pointer-events:auto; cursor:pointer; display:flex; align-items:center; justify-content:center;
+  gap:8px; border-radius:30px; padding:0 19px; min-height:46px; margin:0;
+  border:1px solid #c9e6ff61; background:#060e1dcc; color:var(--light); font-size:14px;
+}
+.actions #demo[aria-pressed=false] { background:var(--corona); color:var(--night); border-color:transparent }
+.actions #demo[aria-pressed=false]:hover { background:#ffd79e }
+.actions #shareScene,.filmRail>button { flex:none; width:46px; padding:0 }
+.actions #hands[aria-pressed=true] { border-color:var(--ice); color:var(--ice) }
+.actions button:hover,.filmRail>button:enabled:hover { background:#203044; border-color:var(--ice) }
+.actions svg,.filmRail svg { width:19px; height:19px; stroke-width:1.6 }
+.actions #demo svg { width:16px; height:16px }
+.actions #privacy { display:none }
+.actions #hands:is(:hover,:focus-visible) #privacy {
+  display:block; top:auto; bottom:calc(100% + 6px); right:0; padding:6px 10px;
+  border-radius:8px; background:var(--night); font-size:12px;
+}
+.filmRail { display:flex; align-items:end; gap:10px; margin-top:18px }
+.filmRail>button { flex:none; margin-bottom:11px }
+#previousScenes:disabled { display:none }
+#nextScenes:disabled { opacity:.35; cursor:default }
+#film {
+  position:relative; display:flex; gap:24px; overflow:auto hidden; pointer-events:auto;
+  scrollbar-width:none; flex:1; padding:3px; margin-left:-3px; overscroll-behavior-x:contain;
+}
+#film section { display:flex; position:relative; gap:9px; flex:none }
+#film section>div { position:absolute; inset:0 0 auto }
+#film h3 { position:sticky; left:0; width:max-content; white-space:nowrap; font-size:13px; font-weight:400; margin:0; color:#c8d6ea }
+#film button {
+  position:relative; margin-top:25px; width:clamp(110px,9vw,155px); height:66px; padding:0;
+  overflow:hidden; border:1px solid #d8e7ff40; border-radius:10px; cursor:pointer;
+  background:var(--night); color:var(--light);
+}
+#film button[aria-pressed=true] { outline:2px solid var(--corona); outline-offset:1px }
+#film button:is(:hover,:focus-visible) { outline:2px solid var(--ice); outline-offset:1px }
+#film img { display:block; width:100%; height:100%; object-fit:cover }
+#film span {
+  position:absolute; inset:auto 0 0; padding:14px 3px 5px; font-size:12px;
+  background:linear-gradient(transparent,#02050cf5); text-shadow:0 1px 4px #000;
+}
+#film .flashes::after {
+  content:"Flashes"; position:absolute; top:3px; right:4px; padding:1px 4px;
+  font-size:10px; border-radius:4px; background:#0c0b13df; color:#ffd9a1;
+}
+#sceneCopied { position:fixed; top:18%; left:50%; transform:translateX(-50%); padding:10px 18px; border-radius:30px; background:#061222; color:var(--ice) }
+#sceneLink { color:var(--light); background:#081221; border:1px solid var(--dust); border-radius:16px }
+#sceneLink :is(input,button) { display:block; margin-top:12px; border:1px solid var(--dust); border-radius:10px; min-height:44px; background:var(--night); color:var(--ice); padding-inline:12px }
+#sceneLink input { width:min(60vw,400px) }
+#camera { background:none; padding-top:0 }
+.cinema #observatory,.touring #observatory :is(h2,p,.filmRail),body:has(#lesson:not([hidden])) #observatory { display:none }
+body:has(canvas[data-view=system]) #sceneName { font-size:clamp(36px,4vw,60px) }
+body:has(canvas[data-view=system]) #synopsis { margin:4px 0 12px; font-size:14px }
+body:has(canvas[data-view=system]) .filmRail { margin-top:10px }
+body:has(canvas[data-view=system]) #observatory { padding-top:40px }
+@media(min-width:741px) and (min-height:541px) {
+  body:has(canvas[data-view=system]):not(.cinema) #observatory {
+    display:grid; grid-template-columns:minmax(0,1fr) auto; column-gap:16px;
+  }
+  #observatory .actions { grid-area:1 / 2 / span 2; align-self:center }
+  #observatory .filmRail { grid-column:1/-1 }
+  body:has(canvas[data-view=system]) #synopsis { margin-bottom:0 }
+}
+body:has(canvas[data-edit],#charge:not([hidden]),#playback:not([hidden]),#recording:not([hidden]),#bodyStats:not([hidden])) #observatory { visibility:hidden }
+body:has(#recording:not([hidden])) #observatory #demo { visibility:visible }
+body:not(.reduced) :is(#observatory,header,#paths,#tools,#camera,#planets) { transition:opacity .4s }
+body.idle:not(.touring,.cinema,:has(dialog[open],:focus-visible,#tracking:not([hidden]),#lesson:not([hidden]),canvas[data-edit],#charge:not([hidden]),#impactNote:not([hidden]))) :is(#observatory,header,#paths,#tools,#camera,#planets) { opacity:0 }
+#library #showFiles { width:auto; color:var(--ice); font-size:13px; padding:0 10px }
+#library #files { margin-top:0; padding-top:4px; display:grid; gap:10px; border:0 }
+#library #files button { min-height:44px; font-size:14px }
+#quality { max-width:76% }
+.mobileActions { display:none }
+#systemCheck { display:inline-flex; align-items:center; color:var(--ice); min-height:44px; margin-left:8px; text-underline-offset:4px; font-size:14px }
+@media(min-width:741px) and (max-width:1060px) {
+  header nav :is(#sound,#settings,#help,#hide,#snapshot,#fullscreen):not([hidden]) { width:44px }
+  #scenes { gap:7px }
+  #scenes span { font-size:12px }
+}
+@media(max-width:740px), (pointer:coarse) and (max-height:540px) {
+  header { padding:12px 14px; gap:0 }
+  nav #overview { font-size:0; gap:0 }
+  nav #overview svg { display:block }
+  header nav { gap:0 }
+  header nav :is(#snapshot,#fullscreen):not([hidden]) { display:none }
+  header nav :is(#sound,#settings,#help,#hide,#overview):not([hidden]) { width:44px; height:44px; margin:0; padding:0 }
+  #scenes { gap:7px }
+  #scenes b { display:none }
+  #scenes span { font-size:12px; letter-spacing:.15em }
+  #scenes svg:first-child { display:block; width:28px }
+  #scenes .arrow { display:block; margin-left:0 }
+  #library {
+    inset:auto 0 0; width:100%; max-width:100%; max-height:88dvh; padding:0 14px max(16px,env(safe-area-inset-bottom));
+    border-radius:22px 22px 0 0; background:#080f1d; scroll-padding-top:112px;
+  }
+  #library:has(#catalog[hidden]) { width:100% }
+  #library .libraryHead { margin-inline:-14px; padding-inline:14px }
+  #library :is(button,select,label,#sceneFilter,#shareUrl,#volume),#guide button { min-height:44px; min-width:44px; box-sizing:border-box }
+  #library .setting,#library #adaptRow,#library #qualityRow { margin:4px 6px }
+  #library h2 { font-size:19px; margin:0 4px }
+  #library .mobileActions { display:flex; gap:8px; margin:10px 6px 0 }
+  #library .mobileActions button { border:1px solid #89a5bf66; color:var(--ice); padding:0 15px; border-radius:24px; font-size:14px }
+  #observatory { padding-inline:18px; padding-bottom:calc(80px + env(safe-area-inset-bottom)) }
+  #sceneName { font-size:44px }
+  #synopsis { font-size:14px; margin-bottom:14px }
+  .actions { gap:8px }
+  .actions :is(#hands,#demo,#shareScene) { font-size:13px; min-height:44px; padding-inline:13px; gap:6px }
+  .actions #shareScene { width:44px; padding:0 }
+  .filmRail { margin-top:14px; gap:5px }
+  .filmRail>button { display:none }
+  #film { margin-right:-18px; gap:18px; padding-right:18px }
+  #film button { width:106px; height:61px }
+  #camera:not([hidden]) { flex-direction:row; padding:0 10px max(14px,env(safe-area-inset-bottom)); gap:4px }
+  #camera>div { gap:0 }
+  #camera>div button { width:44px; justify-content:center; font-size:0; gap:0 }
+  #clock:not([hidden]) { padding:0; flex:0 1 288px; justify-content:space-evenly }
+  #clock button { width:44px; height:44px; flex:none }
+  #speed { width:29px }
+  .readout { padding:0 6px; font-size:12px }
+  #tools button,#paths :is(button,select) { min-height:44px }
+  #tools:not([hidden]) { top:110px }
+  #paths:not([hidden]) { top:63px }
+  #paths #stage { top:48px }
+  #paths #nova { top:96px }
+  #lesson:not([hidden]),#bodyStats:not([hidden]) { bottom:80px }
+}
+@media(max-width:430px) {
+  header { padding-inline:8px }
+  #scenes span { font-size:11px; letter-spacing:.12em }
+}
+@media(max-width:387px) { #scenes span { display:none } }
+@media(max-width:375px) {
+  #camera:not([hidden]) { flex-direction:column; padding-bottom:8px; gap:0 }
+  #clock:not([hidden]) { flex:auto }
+  #observatory { padding-bottom:112px }
+  .actions :is(#hands,#demo) { padding-inline:7px; white-space:nowrap; gap:4px }
+  #lesson:not([hidden]),#bodyStats:not([hidden]) { bottom:112px }
+}
+@media(max-height:540px) {
+  #observatory { padding:15px 14px 62px; display:grid; grid-template-columns:minmax(0,1fr) auto; gap:4px; align-items:center }
+  #observatory #sceneName { font-size:29px }
+  #observatory #synopsis { display:none }
+  #observatory .filmRail { grid-column:1/-1; margin-top:0 }
+  #observatory #film button { width:100px; height:48px }
+  #film button { margin-top:0 }
+  #film h3 { position:absolute; clip-path:inset(50%) }
+  .filmRail>button { margin:0 }
+  #camera:not([hidden]) { padding-bottom:5px }
+}
+@media(max-width:540px) and (max-height:540px) {
+  #observatory { grid-template-columns:1fr; padding-inline:10px }
+  #observatory #sceneName { font-size:25px }
+  #observatory .actions { gap:6px }
+}
+@media(max-width:375px) and (max-height:540px) {
+  #observatory { padding-bottom:58px }
+  #camera>div { display:none }
+}
+
+#recovery:not([hidden]) {
+  position:fixed; left:50%; top:clamp(82px,15vh,140px); transform:translateX(-50%);
+  display:flex; align-items:center; border-radius:24px; border:1px solid #9fd8ff57;
+  background:#060e1def; color:var(--ice); white-space:nowrap;
+}
+#recovery button { min-height:44px; padding:0 16px; border:0; border-radius:24px; background:none; cursor:pointer }
+#recovery button:hover { background:#203044 }
+#recovery #dismissRecovery { color:var(--light); font-size:20px }
+body:has(canvas[data-view=system]) #recovery:not([hidden]) { top:max(144px,21vh) }
+body:is(.cinema,.touring) #recovery,body:has(canvas[data-edit],#lesson:not([hidden])) #recovery { visibility:hidden }
+#handActions #resumeHands { color:var(--ice); min-height:44px }
+@media(max-width:845px){
+  body:has(canvas[data-view=system]) #recovery:not([hidden]) { top:205px }
+}
+@media(max-height:500px){
+  body:has(canvas[data-view=system]) #recovery:not([hidden]) { top:4px }
+}

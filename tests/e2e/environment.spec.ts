@@ -23,7 +23,8 @@ test('renders with WebGL 2 and runs local video inference', async ({page, contex
     const document=await (pass?page.reload():page.goto('/diagnostics.html'))
     expect(document?.headers()['content-security-policy']).toContain("connect-src 'self'")
     expect(document?.headers()['permissions-policy']).toContain('microphone=()')
-    const [worker]=await Promise.all(assets)
+    const [worker,wasm,model]=await Promise.all(assets)
+    for(const file of [wasm,model])expect(new URL(file.url()).pathname).toMatch(/^\/assets\/vision-[a-f0-9]{16}\//)
     expect(worker.headers()['content-security-policy']).toContain("connect-src 'self'")
     await expect(page.locator('#graphics')).toHaveText('Frame rendered')
     await expect(page.locator('#vision')).toHaveText('Inference passed', {timeout:35000})
@@ -68,5 +69,16 @@ test('a missing WebGL context offers diagnostics',async({page})=>{
     }})
   })
   await page.goto('/')
+  await expect(page.locator('#problem')).toContainText('needs WebGL 2')
+  await expect(page.locator('#problem a')).toBeVisible()
+})
+
+test('unrelated startup failures do not blame WebGL',async({page})=>{
+  await page.addInitScript(()=>{
+    WebGL2RenderingContext.prototype.getParameter=()=>{throw Error('Unexpected initialization error')}
+  })
+  await page.goto('/')
+  await expect(page.locator('#problem')).toContainText('Reload the page')
+  await expect(page.locator('#problem')).not.toContainText('needs WebGL')
   await expect(page.locator('#problem a')).toBeVisible()
 })

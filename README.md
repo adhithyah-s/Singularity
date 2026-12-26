@@ -62,6 +62,8 @@ if ($LASTEXITCODE -ne 0 -or !$site) { throw 'Staging failed' }
 vercel.cmd deploy $site --project singularity-orbits --scope zero-1719 --prod --yes
 ```
 
+GitHub Actions checks pushes to `version2` and pull requests. It prepares the hand model before running the type check, unit tests, build and staging script. It does not deploy. The build puts the model and WASM loader in a directory named after a digest of their contents. Vercel can cache these files for a year while updates get a fresh URL. New captures from `npm.cmd run screenshots` use WebP. The existing PNG links still work.
+
 The staging script creates a fresh folder under `.browser-check` with the browser files, license notices and Vercel headers. Only this folder goes to Vercel. Open the hosted system check after publishing to verify WebGL and the hand model.
 
 ## Try a shot
@@ -137,6 +139,8 @@ Reduced motion starts paused, skips the opening glide and makes camera changes i
 
 ## Hands and privacy
 
+The first load can take up to 45 seconds. Leaving the tab stops capture and releases the camera. Choose **Resume camera** to restart it when you return.
+
 ### Guided webcam check
 
 Open the [development check](http://localhost:5173/?view=system&seed=42&check=hands) while the dev server is running, or the [Windows release check](http://localhost:4173/?view=system&seed=42&check=hands) after starting the extracted app. Use a fresh tab in Chrome or Edge. Each trial resets the practice system. The check takes about 2½ minutes once your hand is visible.
@@ -154,6 +158,8 @@ From the source project after a build, `npm.cmd run check-hands` opens a separat
 Choose **Enable hands** and allow camera access only if desired. Show an open palm in front light. The cursor follows the midpoint between the index finger and thumb. Pinch to hold, then release to drop or throw. Select **Calibrate** and make one slow pinch and release if necessary. Hold a steady fist over empty space for 0.65 s to make a black hole. Open your hand to rearm. Hold two open palms still for a quarter second before changing their separation.
 
 The video preview is optional. The local worker takes one frame at a time. Losing tracking cancels a pending throw after a short grace period. **Camera off**, a hidden page, a lost graphics context or starting the demo stops capture. Returning to the tab requires another activation. Microphone access is disabled by the server policy. The production server binds to loopback and restricts connections and workers to the same origin. Sound volume and mute preference are stored locally. The application does not persist webcam frames or hand landmarks.
+
+Singularity keeps one **local autosave** of the last system you edited. It saves completed edits, then updates roughly every ten seconds while running, on pause and when you leave the tab. After reopening, choose **Restore last system** in the reminder or under **Settings → Files**. The app verifies the save locally and opens at the saved moment, paused. An untouched scene or demo leaves the previous save in place. A new edit can replace it. Clearing site data clears the local save. If storage is unavailable or you reach the replay limits, use a manual export while the system is still within those limits.
 
 **Save this universe** exports JSON with scene seeds, simulation commands, contacts and a final snapshot. **Open a saved universe** verifies the run locally before replacing the current scene. The limits are one hour of simulation, 20,000 actions and 4 MiB. Very heavy files can exceed the 30-second verification timeout. Viewpoint, sound and hand data are excluded. **Take over** resumes live editing.
 

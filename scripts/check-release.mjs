@@ -1,5 +1,5 @@
 // Verify the archive produced by scripts/package.ps1 on Windows.
-import {mkdir,mkdtemp,readFile,stat} from 'node:fs/promises'
+import {mkdir,mkdtemp,readFile,readdir,stat} from 'node:fs/promises'
 import {spawn,execFileSync} from 'node:child_process'
 import {once} from 'node:events'
 import {join,resolve} from 'node:path'
@@ -17,7 +17,9 @@ for(const name of ['README.md','docs/benchmark.json','docs/auto.json','docs/reco
   'docs/screenshots/lensing-1366.png','dist/licenses/mediapipe-NOTICE.txt','dist/licenses/three-MIT.txt']){
   assert.ok((await stat(join(folder,name))).size>0,name)
 }
-assert.deepEqual(await readFile(join(folder,'dist/models/hand_landmarker.task')),
+const vision=(await readdir(join(folder,'dist/assets'))).find(name=>/^vision-[0-9a-f]{16}$/.test(name))
+assert.ok(vision)
+assert.deepEqual(await readFile(join(folder,'dist/assets',vision,'models/hand_landmarker.task')),
   await readFile('public/models/hand_landmarker.task'))
 const server=spawn(process.execPath,['scripts/serve.mjs'],{
   cwd:folder,env:{...process.env,PORT:'4193'},windowsHide:true,stdio:['ignore','pipe','inherit']
@@ -69,7 +71,7 @@ try{
       else await page.goto(base+'/diagnostics.html')
       await page.waitForFunction(()=>document.querySelector('#vision').textContent==='Inference passed')
       assert.equal(await page.locator('#graphics').textContent(),'Frame rendered')
-      assert.ok(assets.has('/models/hand_landmarker.task'))
+      assert.ok(assets.has('/assets/'+vision+'/models/hand_landmarker.task'))
       assert.ok(Array.from(assets).some(path=>path.endsWith('.wasm')))
       assert.ok(Array.from(assets).some(path=>path.includes('vision.worker')))
     }

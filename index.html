@@ -5,8 +5,23 @@
   <meta name="viewport" content="width=device-width,initial-scale=1">
   <meta name="theme-color" content="#03060d">
   <title>First Light · Singularity</title>
+  <meta name="description" content="Build a solar system, launch planets and watch stars collide. Explore 18 interactive gravity simulations with a mouse, touch or optional hand tracking.">
+  <meta property="og:type" content="website">
+  <meta property="og:site_name" content="Singularity">
+  <meta property="og:title" content="Singularity · An interactive gravity sandbox">
+  <meta property="og:description" content="Build a solar system, launch planets and watch stars collide in 18 interactive scenes.">
+  <meta property="og:image" content="https://singularity-orbits.vercel.app/first-light.jpg">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta property="og:image:alt" content="A blue ringed planet eclipses a golden star.">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:title" content="Singularity · An interactive gravity sandbox">
+  <meta name="twitter:description" content="Build a solar system, launch planets and watch stars collide in 18 interactive scenes.">
+  <meta name="twitter:image" content="https://singularity-orbits.vercel.app/first-light.jpg">
+  <meta name="twitter:image:alt" content="A blue ringed planet eclipses a golden star.">
   <link rel="icon" href="/orbit.svg" type="image/svg+xml">
   <link rel="stylesheet" href="/src/scene.css">
+  <link rel="stylesheet" href="/src/observatory.css">
 </head>
 <body>
   <main>
@@ -119,6 +134,10 @@
       </div>
     </section>
     <output id="sceneCopied" hidden></output>
+    <aside id="recovery" hidden>
+      <button id="recoverNow">Restore last system</button>
+      <button id="dismissRecovery" aria-label="Dismiss restore reminder">×</button>
+    </aside>
     <dialog id="sceneLink" aria-label="Share scene">
       <form method="dialog"><label>Copy scene link<input readonly aria-label="Scene URL"></label><button>Done</button></form>
     </dialog>
@@ -130,6 +149,7 @@
       <div id="handStatus" role="status"></div>
       <meter id="handSignal" min="0" max="1" value="0" aria-label="Recent frames with a tracked hand" title="Share of recent frames with a tracked hand"></meter>
       <div id="handActions">
+        <button id="resumeHands" hidden>Resume camera</button>
         <button id="previewHands" aria-pressed="false">Preview</button>
         <button id="calibrate">Calibrate</button>
         <button id="stopHands">Camera off</button>
@@ -271,6 +291,7 @@
       </section>
       <section id="universes" hidden>
       <div id="files">
+        <button id="restoreRun" hidden>Restore last system</button>
         <button id="saveRun">Save this universe</button>
         <button id="loadRun">Open a saved universe</button>
         <button id="record" aria-keyshortcuts="V" aria-describedby="clipHint" hidden>Record video</button>
@@ -278,6 +299,7 @@
       </div>
       <div class="sharing"><button id="shareRun">Copy universe link</button></div>
       <input id="shareUrl" aria-label="System link" readonly hidden>
+      <output id="autosaveStatus"></output>
       <output id="fileStatus"></output>
       <small id="clipHint"></small>
       <div id="lastClip" hidden>
@@ -386,7 +408,7 @@
       <p class="mouse"><span class="createHint">Hold to create · Drag to throw</span>Right-drag to orbit <i></i> Scroll to zoom</p>
       <p class="touch">Drag to orbit <i></i> Pinch to zoom</p>
     </footer>
-    <p id="problem" role="alert" hidden>First Light needs WebGL 2. Enable graphics acceleration in your browser and reload, or <a href="/diagnostics.html">check your system</a>.</p>
+    <p id="problem" role="alert" hidden><span>Something went wrong. Reload the page to try again.</span> <a href="/diagnostics.html">Check your system</a>.</p>
   </main>
   <script type="module" src="/src/main.ts"></script>
 </body>

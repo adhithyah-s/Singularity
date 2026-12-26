@@ -7,6 +7,7 @@ export function webcam(frame:(sample:Sample)=>void,reset:()=>void){
   const video=panel.querySelector('video')!
   const status=panel.querySelector<HTMLElement>('#handStatus')!
   const preview=panel.querySelector<HTMLButtonElement>('#previewHands')!
+  const resume=panel.querySelector<HTMLButtonElement>('#resumeHands')!
   const off=panel.querySelector<HTMLButtonElement>('#stopHands')!
   const calibrate=panel.querySelector<HTMLButtonElement>('#calibrate')!
   const abort=new AbortController()
@@ -32,6 +33,7 @@ export function webcam(frame:(sample:Sample)=>void,reset:()=>void){
     video.srcObject=null
     video.hidden=true
     preview.setAttribute('aria-pressed','false')
+    resume.hidden=true
     panel.hidden=!message
     preview.hidden=calibrate.hidden=!!message
     off.textContent=message?'Dismiss':'Camera off'
@@ -45,6 +47,7 @@ export function webcam(frame:(sample:Sample)=>void,reset:()=>void){
   async function start(){
     const id=++generation
     active=true
+    resume.hidden=true
     panel.hidden=preview.hidden=calibrate.hidden=false
     off.textContent='Camera off'
     button.setAttribute('aria-pressed','true')
@@ -61,7 +64,7 @@ export function webcam(frame:(sample:Sample)=>void,reset:()=>void){
       stream=media
       media.getVideoTracks()[0].onended=fail
       video.srcObject=media
-      status.textContent='Camera on · Loading hand tracking'
+      status.textContent='Camera on · Loading hand tracking. The first load can take up to 45 seconds.'
       // Cold WASM compilation can take longer than a live frame timeout on
       // a busy laptop. Camera off and visibility loss still cancel immediately.
       timer=window.setTimeout(fail,45000)
@@ -116,7 +119,16 @@ export function webcam(frame:(sample:Sample)=>void,reset:()=>void){
     video.hidden=!video.hidden
     preview.setAttribute('aria-pressed',String(!video.hidden))
   }
-  document.addEventListener('visibilitychange',()=>{if(document.hidden) stop()},opts)
-  window.addEventListener('pagehide',()=>stop(),opts)
+  function pause(){
+    if(!active)return
+    stop('Camera paused. Tap Resume camera to continue.')
+    resume.hidden=false
+    button.title='Resume camera'
+    button.setAttribute('aria-label',button.title)
+    button.querySelector('span')!.textContent='Resume camera'
+  }
+  resume.addEventListener('click',()=>button.click(),opts)
+  document.addEventListener('visibilitychange',()=>{if(document.hidden)pause()},opts)
+  window.addEventListener('pagehide',pause,opts)
   return {status,calibrate,stop,dispose(){abort.abort();stop();button.onclick=off.onclick=preview.onclick=calibrate.onclick=null}}
 }

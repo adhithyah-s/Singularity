@@ -78,7 +78,13 @@ function fragments() {
   return [ice,detail]
 }
 
+export class WebGLUnavailable extends Error {}
+
 export function mountFirstLight(canvas: HTMLCanvasElement, fail:(error:unknown)=>void) {
+  // Three reuses this canvas context. Keep its own opaque background
+  // configuration and distinguish a missing context from later setup errors.
+  const context=canvas.getContext('webgl2',{alpha:true,antialias:false,powerPreference:'high-performance'})
+  if(!context)throw new WebGLUnavailable('Unable to create a WebGL 2 context')
   const renderer = new T.WebGLRenderer({canvas,antialias:false,alpha:false,powerPreference:'high-performance'})
   const scene = new T.Scene()
   const rig=new EclipseCamera()
@@ -262,10 +268,14 @@ export function mountFirstLight(canvas: HTMLCanvasElement, fail:(error:unknown)=
     e.preventDefault()
     releaseGraphics()
     canvas.dataset.ready='false'
+    document.querySelector('#problem span')!.textContent='Graphics interrupted. Waiting for your browser to reconnect. Reload if the scene stays blank.'
     document.querySelector<HTMLElement>('#problem')!.hidden=false
   }
   canvas.addEventListener('webglcontextlost',onLost)
-  const stopCamera=controlView(canvas,sim,render,editor)
+  const stopCamera=controlView(canvas,sim,(...args)=>{
+    if(error)return
+    try{render(...args)}catch(cause){error=true;fail(cause)}
+  },editor)
   return () => {
     stopCamera()
     editor.dispose()

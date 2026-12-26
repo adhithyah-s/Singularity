@@ -8,13 +8,15 @@ await mkdir(staging, { recursive: true })
 const site = await mkdtemp(join(staging, 'vercel-'))
 const assets = (await readdir('dist/assets')).filter(file => /\.(js|css|webp|woff2)$/.test(file))
 if (!assets.some(file => /^index-.*\.js$/.test(file))) throw Error('Run npm run build first')
+const vision=(await readdir('dist/assets')).find(name=>/^vision-[0-9a-f]{16}$/.test(name))
+if(!vision)throw Error('Build the versioned hand assets first')
 const files = [
-  'index.html', 'diagnostics.html', 'orbit.svg', 'models/hand_landmarker.task',
+  'index.html', 'diagnostics.html', 'orbit.svg', 'first-light.jpg', 'assets/'+vision+'/models/hand_landmarker.task',
   'licenses/cormorant-OFL.txt', 'licenses/plex-OFL.txt',
   'licenses/three-MIT.txt', 'licenses/mediapipe-LICENSE.txt', 'licenses/mediapipe-NOTICE.txt',
   ...assets.map(file => 'assets/' + file),
   ...['vision_wasm_internal', 'vision_wasm_module_internal'].flatMap(name =>
-    ['js', 'wasm'].map(ext => 'mediapipe/wasm/' + name + '.' + ext))
+    ['js', 'wasm'].map(ext => 'assets/'+vision+'/mediapipe/wasm/' + name + '.' + ext))
 ]
 for (const file of files) {
   const target = join(site, 'public', file)

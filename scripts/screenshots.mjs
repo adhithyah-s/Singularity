@@ -2,7 +2,7 @@
 // No scene or pixel overrides. Repeat at both laptop resolutions.
 import {preview} from 'vite'
 import {chromium} from 'playwright'
-import {mkdir} from 'node:fs/promises'
+import {mkdir,writeFile} from 'node:fs/promises'
 const dir='docs/screenshots'
 await mkdir(dir,{recursive:true})
 const server=await preview({preview:{host:'localhost',port:4188,strictPort:true}})
@@ -10,6 +10,7 @@ const browser=await chromium.launch({channel:'chrome'})
 const errors=[]
 try{
   const page=await browser.newPage()
+  const capture=await page.context().newCDPSession(page)
   page.on('pageerror',e=>errors.push(e.message))
   page.on('console',m=>{if(m.type()==='error'||/GL_INVALID|Shader Error/.test(m.text()))errors.push(m.text())})
   await page.addInitScript(()=>{
@@ -47,7 +48,8 @@ try{
     await page.setViewportSize({width,height})
     async function shot(id){
       if(await page.locator('canvas').getAttribute('data-ready')!=='true')throw Error('Scene failed to draw')
-      await page.screenshot({path:dir+'/'+id+'-'+width+'.png'})
+      const {data}=await capture.send('Page.captureScreenshot',{format:'webp',quality:90})
+      await writeFile(dir+'/'+id+'-'+width+'.webp',Buffer.from(data,'base64'))
       console.log(id,width,await page.locator('time').textContent())
     }
     async function collision(){

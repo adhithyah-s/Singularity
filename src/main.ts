@@ -1,10 +1,13 @@
-import { mountFirstLight } from './render/firstLight'
+import { mountFirstLight, WebGLUnavailable } from './render/firstLight'
 
 const canvas = document.querySelector('canvas')!
 const problem = document.querySelector<HTMLElement>('#problem')!
 function fail(error: unknown) {
   console.error(error)
   canvas.dataset.ready = 'false'
+  problem.querySelector('span')!.textContent = error instanceof WebGLUnavailable
+    ? 'Singularity needs WebGL 2. Enable graphics acceleration in your browser and reload.'
+    : 'Something went wrong loading the simulation. Reload the page to try again.'
   problem.hidden = false
 }
 try {

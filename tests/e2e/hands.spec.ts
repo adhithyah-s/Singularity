@@ -119,6 +119,15 @@ test('missing hardware and a late permission grant both leave the camera off',as
   await expect(page.locator('#tracking')).toBeHidden()
 })
 
+test('the first load explains the wait and can be cancelled',async({page})=>{
+  await page.route('**/vision.worker*.js',route=>route.fulfill({contentType:'application/javascript',body:'/* loading */'}))
+  await page.goto('/?view=system')
+  await page.locator('#hands').click()
+  await expect(page.locator('#handStatus')).toContainText('first load')
+  await page.locator('#stopHands').click()
+  await expect(page.locator('body')).toHaveAttribute('data-stopped','true')
+})
+
 test('a missing model releases capture and preserves the mouse controls',async({context,page})=>{
   await context.route('**/models/hand_landmarker.task',route=>route.abort())
   await page.goto('/?view=system')
@@ -144,6 +153,11 @@ test('hiding the page stops a live stream and returning does not reopen it',asyn
   await expect(page.locator('#hands')).toHaveAttribute('aria-pressed','false')
   await expect(page.locator('body')).toHaveAttribute('data-calls','1')
   await expect(page.locator('canvas')).not.toHaveAttribute('data-inference')
+  await expect(page.locator('#handStatus')).toContainText('Camera paused')
+  await page.locator('#resumeHands').click()
+  await expect(page.locator('body')).toHaveAttribute('data-calls','2')
+  await page.locator('#stopHands').click()
+  await expect(page.locator('#tracking')).toBeHidden()
 })
 
 test('a fist needs continuous tracking and two palms resize the actual system',async({page})=>{

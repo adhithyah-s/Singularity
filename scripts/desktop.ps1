@@ -8,7 +8,7 @@ $out=Join-Path $folder 'Singularity'
 $sdk=Join-Path $folder 'sdk'
 $site=Join-Path $folder 'site'
 $release=Join-Path $root 'release'
-New-Item -Type Directory -Force -Path $out,$sdk,$release,"$site\mediapipe\wasm","$out\licenses" | Out-Null
+New-Item -Type Directory -Force -Path $out,$sdk,$release,$site,"$out\licenses" | Out-Null
 $env:TEMP=$folder
 $env:TMP=$folder
 $version='1.0.3537.50'
@@ -26,8 +26,7 @@ Copy-Item -Path "$sdk\lib\net462\*.dll","$sdk\runtimes\win-x64\native\WebView2Lo
 Copy-Item -LiteralPath "$sdk\LICENSE.txt" -Destination "$out\licenses\WebView2-License.txt"
 Copy-Item -LiteralPath "$sdk\NOTICE.txt" -Destination "$out\licenses\WebView2-Notice.txt"
 Copy-Item -Path dist\licenses\* -Destination "$out\licenses" -Recurse
-Copy-Item -LiteralPath dist\index.html,dist\diagnostics.html,dist\orbit.svg,dist\assets,dist\models -Destination $site -Recurse
-Copy-Item -Path dist\mediapipe\wasm\vision_* -Destination "$site\mediapipe\wasm"
+Copy-Item -LiteralPath dist\index.html,dist\diagnostics.html,dist\orbit.svg,dist\assets -Destination $site -Recurse
 Copy-Item -LiteralPath desktop\README.txt -Destination $out
 $policy=(Get-Content scripts\headers.json -Raw|ConvertFrom-Json).PSObject.Properties | ForEach-Object { $_.Name+': '+$_.Value }
 [IO.File]::WriteAllText("$folder\headers.txt",($policy -join [Environment]::NewLine),[Text.Encoding]::ASCII)

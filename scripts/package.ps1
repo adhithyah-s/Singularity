@@ -5,14 +5,12 @@ $build = Join-Path $root ('.browser-check\bundle-' + [Guid]::NewGuid().ToString(
 New-Item -ItemType Directory -Path "$build\scripts" | Out-Null
 New-Item -ItemType Directory -Path "$build\docs" | Out-Null
 New-Item -ItemType Directory -Path "$root\release" -Force | Out-Null
-foreach ($required in 'index.html','diagnostics.html','models\hand_landmarker.task','licenses\three-MIT.txt','licenses\mediapipe-NOTICE.txt','mediapipe\wasm\vision_wasm_internal.wasm') {
+foreach ($required in 'index.html','diagnostics.html','licenses\three-MIT.txt','licenses\mediapipe-NOTICE.txt') {
   if (-not (Test-Path -LiteralPath "dist\$required")) { throw "Missing $required. Run npm.cmd run assets and npm.cmd run build first." }
 }
-# The hand detector needs both vision variants. The separate mask tracker
-# and its runtime are unused. Stage just the production files we serve.
-New-Item -ItemType Directory -Path "$build\dist\mediapipe\wasm" | Out-Null
-Copy-Item -LiteralPath dist\index.html,dist\diagnostics.html,dist\orbit.svg,dist\assets,dist\models,dist\licenses -Destination "$build\dist" -Recurse
-Copy-Item -Path 'dist\mediapipe\wasm\vision_*' -Destination "$build\dist\mediapipe\wasm"
+if (!(Get-ChildItem -Path 'dist\assets\vision-*\models\hand_landmarker.task')) { throw 'Missing versioned hand assets' }
+New-Item -ItemType Directory -Path "$build\dist" | Out-Null
+Copy-Item -LiteralPath dist\index.html,dist\diagnostics.html,dist\first-light.jpg,dist\orbit.svg,dist\assets,dist\licenses -Destination "$build\dist" -Recurse
 Copy-Item -LiteralPath scripts\headers.json,scripts\serve.mjs -Destination "$build\scripts"
 Copy-Item -LiteralPath scripts\start.cmd -Destination "$build\Start Singularity.cmd"
 Copy-Item -LiteralPath README.md -Destination $build

@@ -1,8 +1,11 @@
+import { autosave } from './autosave'
 import { maxBytes,recording,type Recording } from '../core/replay'
 import type { Simulation } from '../core/simulation'
 import type { SceneId } from '../simulation/scenes'
 
-export function recordings(sim:Simulation,scene:()=>SceneId,load:(tape:Recording,shared:boolean)=>void,request:()=>void,signal:AbortSignal){
+export type RecordingSource='file'|'link'|'autosave'
+
+export function recordings(sim:Simulation,scene:()=>SceneId,load:(tape:Recording,source:RecordingSource)=>void,request:()=>void,signal:AbortSignal){
   const panel=document.querySelector<HTMLDialogElement>('#library')!
   const input=document.querySelector<HTMLInputElement>('#replayFile')!
   const status=document.querySelector<HTMLElement>('#fileStatus')!
@@ -69,7 +72,8 @@ export function recordings(sim:Simulation,scene:()=>SceneId,load:(tape:Recording
       if(id===generation)status.textContent=error instanceof Error?error.message:'Use Save this universe to share this system.'
     }
   },opts)
-  async function verify(file:File|string){
+  const saveChanges=autosave(sim,scene,text=>void verify(text,'autosave'),signal)
+  async function verify(file:File|string,source:RecordingSource='file'){
     cancel()
     const id=generation
     function fail(){
@@ -77,11 +81,11 @@ export function recordings(sim:Simulation,scene:()=>SceneId,load:(tape:Recording
       cancel()
       status.textContent='Could not verify this replay. Your scene is unchanged.'
     }
-    const shared=typeof file==='string'
-    if(shared?file.length>maxLink:file.size>maxBytes){fail();return}
+    const shared=source==='link'
+    if(typeof file==='string'?file.length>(shared?maxLink:maxBytes):file.size>maxBytes){fail();return}
     status.textContent='Verifying the simulation…'
     try{
-      const text=shared?{fragment:file}:await file.text()
+      const text=typeof file==='string'?(shared?{fragment:file}:file):await file.text()
       if(id!==generation||!panel.open)return
       worker=new Worker(new URL('../replay.worker.ts',import.meta.url),{type:'module'})
       worker.onerror=fail
@@ -90,7 +94,7 @@ export function recordings(sim:Simulation,scene:()=>SceneId,load:(tape:Recording
         if(!data){fail();return}
         cancel()
         progress.max=Math.max(1,data.snapshot.tick)
-        load(data,shared)
+        load(data,source)
       }
       timeout=window.setTimeout(fail,30000)
       worker.postMessage(text)
@@ -106,7 +110,7 @@ export function recordings(sim:Simulation,scene:()=>SceneId,load:(tape:Recording
       if(signal.aborted)return
       document.getElementById('settings')!.click()
       document.getElementById('showFiles')!.click()
-      void verify(fragment)
+      void verify(fragment,'link')
     })
   }
   function stop(){
@@ -118,7 +122,8 @@ export function recordings(sim:Simulation,scene:()=>SceneId,load:(tape:Recording
   window.addEventListener('keydown',e=>{
     if(e.key==='Escape'&&!document.querySelector('dialog[open]'))stop()
   },opts)
-  return ()=>{
+  return (demo:boolean,loaded=false)=>{
+    saveChanges(demo,loaded)
     bar.hidden=!sim.replaying
     if(sim.replaying)progress.value=sim.tick
   }

@@ -16,7 +16,8 @@ import { snapshots } from '../ui/snapshots'
 import { videoClips } from '../ui/videoClips'
 import { observatory } from '../ui/observatory'
 import { scenePicker } from '../ui/scenePicker'
-import { recordings } from '../ui/recordings'
+import { sceneNavigation, updateSceneUrl } from '../ui/sceneNavigation'
+import { recordings, type RecordingSource } from '../ui/recordings'
 import type { Recording } from '../core/replay'
 import { scenes,sceneId,type SceneId } from '../simulation/scenes'
 import { sceneSeed } from '../core/seed'
@@ -60,7 +61,8 @@ export function controlView(canvas:HTMLCanvasElement, sim:Simulation, draw:(pose
   observatory(abort.signal,()=>current,()=>sim.skySeed)
   let explicit=params.has('scene')
   let loading=false
-  let viewChange:ViewTransition|undefined
+  const {replaceSystem,transitionTo,finishTransition}=sceneNavigation(sim,abort.signal,
+    ()=>draw(pose,sim.seconds,performance.now(),overview,focus))
   const aimPoint=document.querySelector<HTMLElement>('#keyAim')!
   const play=document.querySelector<HTMLButtonElement>('#play')!
   const reset=document.querySelector<HTMLButtonElement>('#reset')!
@@ -338,14 +340,8 @@ export function controlView(canvas:HTMLCanvasElement, sim:Simulation, draw:(pose
   }
   function switchView(){
     if(current!=='first-light')return
-    if(!media.matches && document.startViewTransition){
-      const pending=viewChange=document.startViewTransition(()=>{
-        if(pending!==viewChange)return
-        setView(!overview)
-        // The browser may pause animation callbacks during the snapshot.
-        draw(pose,sim.seconds,performance.now(),overview,focus)
-      })
-    }else setView(!overview)
+    if(media.matches)setView(!overview)
+    else transitionTo(()=>setView(!overview))
   }
   view.addEventListener('click',switchView,opts)
   names.addEventListener('click',e=>{
@@ -395,7 +391,7 @@ export function controlView(canvas:HTMLCanvasElement, sim:Simulation, draw:(pose
     charge.update(time)
     editor.update(time)
     updateClock()
-    updateReplay()
+    updateReplay(demo.active)
     if(motion!=='still'){
       // Do not count shader compilation, hidden tabs or a long stall as flight.
       if(previous) elapsed+=Math.min(50,Math.max(0,time-previous))
@@ -734,10 +730,6 @@ export function controlView(canvas:HTMLCanvasElement, sim:Simulation, draw:(pose
     demo.stop()
   },capture)
   document.querySelector('#help')!.addEventListener('click',()=>demo.stop(),capture)
-  function finishTransition(){
-    viewChange?.skipTransition()
-    viewChange=undefined
-  }
   function clearInput(){
     cancelEdit()
     for(const id of fingers.keys())if(canvas.hasPointerCapture(id))canvas.releasePointerCapture(id)
@@ -753,15 +745,6 @@ export function controlView(canvas:HTMLCanvasElement, sim:Simulation, draw:(pose
     change({...home,zoom:scene.zoom,pitch:scene.pitch})
   }
   const library=document.querySelector<HTMLDialogElement>('#library')!
-  const confirm=document.querySelector<HTMLDialogElement>('#replaceSystem')!
-  function replaceSystem(proceed:()=>void){
-    const edited=sim.commands.some(({action})=>!['hold','cancel','scale'].includes(action.type)&&
-      !(action.type==='endScale'&&action.cancel))
-    if(!edited){proceed();return}
-    confirm.returnValue='keep'
-    confirm.addEventListener('close',()=>{if(confirm.returnValue==='replace')proceed()},{...opts,once:true})
-    confirm.showModal()
-  }
   function explore(id:SceneId,activity?:Activity){
     replaceSystem(()=>{
       library.close()
@@ -779,14 +762,7 @@ export function controlView(canvas:HTMLCanvasElement, sim:Simulation, draw:(pose
         mode('arrival')
         request()
       }
-      finishTransition()
-      if(!document.startViewTransition){enter();return}
-      const pending=viewChange=document.startViewTransition(()=>{
-        if(viewChange!==pending)return
-        viewChange=undefined
-        enter()
-        draw(pose,sim.seconds,performance.now(),overview,focus)
-      })
+      transitionTo(enter)
     })
   }
   document.querySelector('#practice')!.addEventListener('click',()=>explore('sandbox','learn'),opts)
@@ -794,14 +770,14 @@ export function controlView(canvas:HTMLCanvasElement, sim:Simulation, draw:(pose
     demo.stop()
     clearInput()
   },explore)
-  const updateReplay=recordings(sim,()=>current,(tape,shared)=>{
+  const updateReplay=recordings(sim,()=>current,(tape,source)=>{
     replaceSystem(()=>{
       library.close()
       hands.stop()
-      selectScene(tape.scene,false,tape,shared)
+      selectScene(tape.scene,false,tape,source)
     })
   },request,abort.signal)
-  function selectScene(id:SceneId,initial=false,tape?:Recording,shared=false){
+  function selectScene(id:SceneId,initial=false,tape?:Recording,source:RecordingSource='file'){
     lesson.stop()
     finishTransition()
     clearInput()
@@ -814,7 +790,10 @@ export function controlView(canvas:HTMLCanvasElement, sim:Simulation, draw:(pose
     const seed=tape?.seed??(id==='first-light'?sim.skySeed:sceneSeed(location.search,scene.seed))
     loading=true
     sim.load(seed,scene.bodies(),media.matches)
-    if(tape)sim.play(tape,shared)
+    if(tape){
+      sim.play(tape,source!=='file')
+      updateReplay(false,true)
+    }
     syncBodies()
     loading=false
     editor.followedStar=-1
@@ -825,19 +804,7 @@ export function controlView(canvas:HTMLCanvasElement, sim:Simulation, draw:(pose
       forecast.selectedIndex=1
       if(!media.matches)replay()
     }else frameScene()
-    if(!initial){
-      const url=new URL(location.href)
-      if(!shared)url.hash=''
-      url.searchParams.set('scene',id)
-      url.searchParams.delete('view')
-      // Retain the opening pattern on reload, even for an unseeded session.
-      if(tape||!params.has('seed'))url.searchParams.set('sky',String(sim.skySeed))
-      if(tape){
-        url.searchParams.set('seed',String(tape.seed))
-        url.searchParams.set('view','system')
-      }
-      history.replaceState(null,'',url)
-    }
+    if(!initial)updateSceneUrl(id,sim.skySeed,tape,source==='link')
   }
   bar.hidden=false
   applyPreset()
@@ -847,5 +814,5 @@ export function controlView(canvas:HTMLCanvasElement, sim:Simulation, draw:(pose
   else if(params.get('view')==='system') setView(true)
   else if(media.matches) {mode('still');change({...home})}
   else replay()
-  return ()=>{demo.stop();clearTouch();charge.cancel();clearTimeout(noticeTimer);abort.abort();cancelAnimationFrame(frame);confirm.close();guide.close();if(!restore.hidden) toggleHud()}
+  return ()=>{demo.stop();clearTouch();charge.cancel();clearTimeout(noticeTimer);abort.abort();cancelAnimationFrame(frame);guide.close();if(!restore.hidden) toggleHud()}
 }

@@ -1,7 +1,9 @@
 import { FilesetResolver, HandLandmarker } from '@mediapipe/tasks-vision'
 
+declare const __VISION_ROOT__:string
+
 async function check() {
-  const base = self.location.origin
+  const base = self.location.origin + __VISION_ROOT__
   const files = await FilesetResolver.forVisionTasks(base + '/mediapipe/wasm', true)
   const detector = await HandLandmarker.createFromOptions(files, {
     baseOptions: { modelAssetPath: base + '/models/hand_landmarker.task', delegate: 'CPU' },
