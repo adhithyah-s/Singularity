@@ -1,0 +1,58 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>Singularity · System check</title>
+  <link rel="icon" href="/orbit.svg" type="image/svg+xml">
+  <style>
+    body { margin:0; color:#f6f6f1; background:#03050b; font:16px system-ui }
+    a { color:#c7e6fa; margin-top:1em; width:fit-content; text-underline-offset:4px }
+    canvas { position:fixed; inset:0; width:100%; height:100%; z-index:-1 }
+    main { margin:0 8vw; min-height:100svh; display:flex; flex-direction:column; justify-content:center }
+    p,dt { color:#a6b7ca; font:12px/1.6 Consolas,monospace; letter-spacing:.1em }
+    h1 { font:300 clamp(2rem,4.6vw,6rem)/1.2 system-ui; letter-spacing:.09em; margin:0 0 1.6rem }
+    dl { margin:0; width:min(24rem,81vw) }
+    div { display:flex; gap:1em; justify-content:space-between; padding:1rem 0; border-top:1px solid #819abb44 }
+    dd { color:#fbd7a3; margin:0; text-align:right; font-size:14px }
+    dd[data-ok=true] { color:#a1ebcf }
+    button { font:inherit; color:#ceebff; background:#0e2036; border:1px solid #48627d; border-radius:22px; padding:9px 14px; cursor:pointer }
+    button:hover { background:#213d59 }
+    button:disabled { opacity:.6; cursor:wait }
+    :focus-visible { outline:2px solid #ffce91; outline-offset:3px }
+    .tests { display:flex; flex-wrap:wrap; max-width:25rem; gap:8px; font-size:14px }
+    #copy { color:#081221; background:#ffdaaa }
+    #message { display:block; margin-top:12px; color:#c0d9f3; font-size:14px }
+    textarea { max-width:76vw; width:360px; margin-top:8px; height:128px; color:#cdf; background:#091321 }
+    main { padding:24px 0; box-sizing:border-box }
+    dd { max-width:62% }
+    @media(max-width:760px) {main {justify-content:flex-end; min-height:94svh; padding-top:22svh} dl {background:#03050bad} div {padding:10px 0}}
+    @media(max-height:600px) { main {padding-top:18px} div {padding:8px 0} }
+  </style>
+</head>
+<body>
+  <canvas aria-hidden="true"></canvas>
+  <main>
+    <p>LOCAL SYSTEM CHECK</p>
+    <h1>SINGULARITY</h1>
+    <dl aria-live="polite">
+      <div><dt>WEBGL 2</dt><dd id="graphics">Checking…</dd></div>
+      <div><dt>HAND MODEL</dt><dd id="vision">Checking…</dd></div>
+      <div><dt>FRAME RATE</dt><dd id="fps">Ready</dd></div>
+      <div><dt>CAMERA</dt><dd id="cameraTest">Off</dd></div>
+      <div><dt>AUDIO</dt><dd id="audioTest">Ready</dd></div>
+    </dl>
+    <p>Hand model uses a synthetic frame.<br>Camera test reads one frame locally and stops.</p>
+    <section class="tests" aria-label="Local tests">
+      <button id="benchmark">Run 3-second benchmark</button>
+      <button id="checkCamera">Test camera</button>
+      <button id="checkAudio">Play test tone</button>
+      <button id="copy">Copy report</button>
+    </section>
+    <output id="message"></output>
+    <textarea hidden readonly aria-label="System check report"></textarea>
+    <a href="/">← Back to First Light</a>
+  </main>
+  <script type="module" src="/src/diagnostics.ts"></script>
+</body>
+</html>

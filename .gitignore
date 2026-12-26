@@ -1,0 +1,16 @@
+node_modules/
+.npm-cache/
+.browser-check/
+dist/
+test-results/
+playwright-report/
+public/mediapipe/wasm/
+public/licenses/
+release/
+*.webm
+*.mp4
+public/models/*.task
+public/models/*.part
+.env
+.env.*
+*.tsbuildinfo

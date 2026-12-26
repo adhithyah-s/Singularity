@@ -1,0 +1,289 @@
+{
+  "method": "8 second camera sweeps, headless animation callback intervals in milliseconds, webcam off. First two runs have adaptive quality disabled. Third run uses 10 zoom steps with automatic quality and a 9 second warmup. over33 counts intervals above 33.34 ms.",
+  "profiles": [
+    {
+      "channel": "chrome",
+      "gpu": "ANGLE (Intel, Intel(R) UHD Graphics (0x0000A78B) Direct3D11 vs_5_0 ps_5_0, D3D11)",
+      "results": [
+        {
+          "scene": "planetary-nebula",
+          "width": 1366,
+          "height": 768,
+          "quality": "balanced",
+          "buffer": [
+            1366,
+            768
+          ],
+          "frames": 1153,
+          "median": 6.9,
+          "p95": 7.2,
+          "p99": 7.3,
+          "over33": 0,
+          "stage": "0",
+          "simulated": 8,
+          "calls": "10",
+          "resources": "14/8"
+        },
+        {
+          "scene": "white-dwarf",
+          "width": 1366,
+          "height": 768,
+          "quality": "balanced",
+          "buffer": [
+            1366,
+            768
+          ],
+          "frames": 1153,
+          "median": 6.9,
+          "p95": 7.2,
+          "p99": 7.3,
+          "over33": 0,
+          "stage": "0",
+          "simulated": 8,
+          "calls": "8",
+          "resources": "14/7"
+        },
+        {
+          "scene": "planetary-nebula",
+          "width": 1920,
+          "height": 1080,
+          "quality": "balanced",
+          "buffer": [
+            1920,
+            1080
+          ],
+          "frames": 663,
+          "median": 13.8,
+          "p95": 14.1,
+          "p99": 14.3,
+          "over33": 0,
+          "stage": "0",
+          "simulated": 8,
+          "calls": "10",
+          "resources": "14/8"
+        },
+        {
+          "scene": "white-dwarf",
+          "width": 1920,
+          "height": 1080,
+          "quality": "balanced",
+          "buffer": [
+            1920,
+            1080
+          ],
+          "frames": 765,
+          "median": 7.2,
+          "p95": 14.1,
+          "p99": 20.8,
+          "over33": 0,
+          "stage": "0",
+          "simulated": 8,
+          "calls": "8",
+          "resources": "14/7"
+        },
+        {
+          "scene": "planetary-nebula",
+          "width": 1920,
+          "height": 1080,
+          "quality": "eco",
+          "buffer": [
+            1536,
+            864
+          ],
+          "frames": 975,
+          "median": 7,
+          "p95": 13.9,
+          "p99": 14,
+          "over33": 0,
+          "stage": "0",
+          "simulated": 8,
+          "calls": "10",
+          "resources": "14/8"
+        },
+        {
+          "scene": "white-dwarf",
+          "width": 1920,
+          "height": 1080,
+          "quality": "eco",
+          "buffer": [
+            1536,
+            864
+          ],
+          "frames": 1153,
+          "median": 6.9,
+          "p95": 7.2,
+          "p99": 7.3,
+          "over33": 0,
+          "stage": "0",
+          "simulated": 8,
+          "calls": "8",
+          "resources": "14/7"
+        }
+      ]
+    },
+    {
+      "channel": "msedge",
+      "gpu": "ANGLE (Intel, Intel(R) UHD Graphics (0x0000A78B) Direct3D11 vs_5_0 ps_5_0, D3D11)",
+      "results": [
+        {
+          "scene": "planetary-nebula",
+          "width": 1366,
+          "height": 768,
+          "quality": "balanced",
+          "buffer": [
+            1366,
+            768
+          ],
+          "frames": 1149,
+          "median": 6.9,
+          "p95": 7.2,
+          "p99": 7.3,
+          "over33": 0,
+          "stage": "0",
+          "simulated": 8,
+          "calls": "10",
+          "resources": "14/8"
+        },
+        {
+          "scene": "white-dwarf",
+          "width": 1366,
+          "height": 768,
+          "quality": "balanced",
+          "buffer": [
+            1366,
+            768
+          ],
+          "frames": 1153,
+          "median": 6.9,
+          "p95": 7.2,
+          "p99": 7.3,
+          "over33": 0,
+          "stage": "0",
+          "simulated": 8,
+          "calls": "8",
+          "resources": "14/7"
+        },
+        {
+          "scene": "planetary-nebula",
+          "width": 1920,
+          "height": 1080,
+          "quality": "balanced",
+          "buffer": [
+            1920,
+            1080
+          ],
+          "frames": 645,
+          "median": 13.8,
+          "p95": 20.7,
+          "p99": 21.1,
+          "over33": 0,
+          "stage": "0",
+          "simulated": 8,
+          "calls": "10",
+          "resources": "14/8"
+        },
+        {
+          "scene": "white-dwarf",
+          "width": 1920,
+          "height": 1080,
+          "quality": "balanced",
+          "buffer": [
+            1920,
+            1080
+          ],
+          "frames": 877,
+          "median": 7,
+          "p95": 14,
+          "p99": 20.8,
+          "over33": 0,
+          "stage": "0",
+          "simulated": 8,
+          "calls": "8",
+          "resources": "14/7"
+        },
+        {
+          "scene": "planetary-nebula",
+          "width": 1920,
+          "height": 1080,
+          "quality": "eco",
+          "buffer": [
+            1536,
+            864
+          ],
+          "frames": 956,
+          "median": 7,
+          "p95": 14,
+          "p99": 14.2,
+          "over33": 0,
+          "stage": "0",
+          "simulated": 8,
+          "calls": "10",
+          "resources": "14/8"
+        },
+        {
+          "scene": "white-dwarf",
+          "width": 1920,
+          "height": 1080,
+          "quality": "eco",
+          "buffer": [
+            1536,
+            864
+          ],
+          "frames": 1153,
+          "median": 6.9,
+          "p95": 7.1,
+          "p99": 7.3,
+          "over33": 0,
+          "stage": "0",
+          "simulated": 8,
+          "calls": "8",
+          "resources": "14/7"
+        }
+      ]
+    },
+    {
+      "channel": "chrome",
+      "gpu": "ANGLE (Intel, Intel(R) UHD Graphics (0x0000A78B) Direct3D11 vs_5_0 ps_5_0, D3D11)",
+      "results": [
+        {
+          "scene": "planetary-nebula",
+          "width": 1920,
+          "height": 1080,
+          "quality": "balanced",
+          "buffer": [
+            1689,
+            950
+          ],
+          "frames": 474,
+          "median": 14,
+          "p95": 21,
+          "p99": 21.1,
+          "over33": 3,
+          "stage": "1",
+          "simulated": 8,
+          "calls": "10",
+          "resources": "14/8"
+        },
+        {
+          "scene": "white-dwarf",
+          "width": 1920,
+          "height": 1080,
+          "quality": "balanced",
+          "buffer": [
+            1920,
+            1080
+          ],
+          "frames": 657,
+          "median": 13.8,
+          "p95": 14.1,
+          "p99": 20.7,
+          "over33": 0,
+          "stage": "0",
+          "simulated": 8,
+          "calls": "8",
+          "resources": "14/7"
+        }
+      ]
+    }
+  ]
+}

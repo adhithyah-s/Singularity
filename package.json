@@ -1,0 +1,39 @@
+{
+  "name": "singularity",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "engines": { "node": "^24.0.0" },
+  "scripts": {
+    "assets": "node scripts/prepare-assets.mjs",
+    "benchmark": "node scripts/benchmark.mjs",
+    "benchmark:remnants": "node scripts/remnant-benchmark.mjs",
+    "test:lava": "playwright test skyEvents.spec.ts lava.spec.ts --grep \"lava-|lava.spec\"",
+    "test:remnants": "playwright test skyEvents.spec.ts remnants.spec.ts remnantReplay.spec.ts --grep \"planetary-nebula|white-dwarf|remnantReplay.spec|remnants.spec\"",
+    "screenshots": "node scripts/screenshots.mjs",
+    "serve": "node scripts/serve.mjs",
+    "recording-benchmark": "node scripts/recording-benchmark.mjs",
+    "check-release": "node scripts/check-release.mjs",
+    "check-hands": "node scripts/check-hands.mjs",
+    "desktop": "npm run build && powershell.exe -NoProfile -File scripts/desktop.ps1 -Check",
+    "check-desktop": "powershell.exe -NoProfile -File scripts/check-desktop.ps1",
+    "dev": "vite --host localhost --port 5173 --strictPort",
+    "typecheck": "tsc --noEmit",
+    "build": "npm run typecheck && vite build",
+    "preview": "vite preview --host localhost --port 4173 --strictPort",
+    "test": "vitest run --dir tests/unit",
+    "e2e": "playwright test"
+  },
+  "dependencies": {
+    "@mediapipe/tasks-vision": "1.5.0",
+    "three": "0.187.0"
+  },
+  "devDependencies": {
+    "@playwright/test": "1.66.1",
+    "@types/node": "24.19.5",
+    "@types/three": "0.187.0",
+    "typescript": "7.1.2",
+    "vite": "8.4.4",
+    "vitest": "5.1.2"
+  }
+}

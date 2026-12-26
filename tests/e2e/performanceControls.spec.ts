@@ -1,0 +1,77 @@
+import { expect,test } from './fixtures'
+
+test.beforeEach(async({page})=>{
+  await page.emulateMedia({reducedMotion:'reduce'})
+  await page.setViewportSize({width:1280,height:720})
+})
+
+test('Shift-scroll changes physical distances, Escape rolls back and ordinary zoom stays independent',async({page})=>{
+  await page.goto('/?view=system&seed=42')
+  const pos=()=>page.locator('#planets button').first().evaluate(b=>b.style.transform)
+  const scale=page.locator('#scaleReadout')
+  await expect(page.locator('canvas')).toHaveAttribute('data-ready','true')
+  const before=await pos()
+  await page.mouse.move(640,360)
+  await page.keyboard.down('Shift')
+  await page.mouse.wheel(0,-100)
+  await expect(scale).toContainText('1.20×')
+  expect(await pos()).not.toBe(before)
+  await page.keyboard.press('Escape')
+  await expect.poll(pos).toBe(before)
+  await page.mouse.wheel(0,-100)
+  await page.keyboard.up('Shift')
+  await expect(scale).toContainText('1.20×')
+  await expect(scale).toBeHidden()
+  const after=await pos()
+  await page.mouse.wheel(0,100)
+  await expect.poll(pos).not.toBe(after)
+  await page.keyboard.press('Home')
+  await expect.poll(pos).toBe(after)
+  await page.keyboard.press('r')
+  await expect.poll(pos).toBe(before)
+})
+
+test('sound starts on demand, outputs a bounded signal, resets and remembers mute and volume',async({page})=>{
+  const errors:string[]=[]
+  page.on('pageerror',e=>errors.push(e.message))
+  await page.addInitScript(()=>{
+    const connect=AudioNode.prototype.connect
+    Object.defineProperty(AudioNode.prototype,'connect',{value:function(this:AudioNode,node:AudioNode,...args:number[]){
+      if(node instanceof AudioDestinationNode){
+        const meter=this.context.createAnalyser()
+        const samples=new Float32Array(meter.fftSize)
+        Object.assign(window,{peak:()=>{
+          meter.getFloatTimeDomainData(samples)
+          return Math.max(...samples.map(Math.abs))
+        }})
+        Reflect.apply(connect,this,[meter])
+      }
+      return Reflect.apply(connect,this,[node,...args])
+    }})
+  })
+  const peak=()=>page.evaluate(()=>(window as Window & {peak?:()=>number}).peak?.()??-1)
+  await page.goto('/?view=system&seed=42')
+  const button=page.locator('#sound')
+  await expect(button).toHaveAttribute('aria-pressed','false')
+  expect(await peak()).toBe(-1)
+  await button.click()
+  await expect.poll(peak).toBeGreaterThan(.003)
+  await page.locator('#settings').click()
+  await page.locator('#volume').fill('62')
+  await page.keyboard.press('Escape')
+  await page.mouse.move(360,210)
+  await page.mouse.down()
+  await expect(page.locator('#mass')).toContainText('Mass')
+  await page.mouse.up()
+  await page.locator('#stage').click()
+  await expect(page.locator('#impactNote')).toContainText('shattered',{timeout:14000})
+  expect(await peak()).toBeLessThan(.6)
+  await page.keyboard.press('r')
+  await page.keyboard.press('m')
+  await expect.poll(peak).toBeLessThan(.0001)
+  await page.reload()
+  await expect(button).toHaveAttribute('aria-pressed','false')
+  await expect(page.locator('#volume')).toHaveValue('62')
+  expect(await peak()).toBe(-1)
+  expect(errors).toEqual([])
+})

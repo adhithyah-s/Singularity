@@ -1,0 +1,245 @@
+{
+  "method": "8 second camera sweeps, headless animation callback intervals in milliseconds on Intel UHD Graphics. Automatic scaling disabled, webcam off. over33 counts intervals above 33.34 ms.",
+  "profiles": [
+    {
+      "channel": "chrome",
+      "gpu": "ANGLE (Intel, Intel(R) UHD Graphics (0x0000A78B) Direct3D11 vs_5_0 ps_5_0, D3D11)",
+      "results": [
+        {
+          "scene": "lava-world",
+          "width": 1366,
+          "height": 768,
+          "quality": "balanced",
+          "buffer": [
+            1366,
+            768
+          ],
+          "frames": 1144,
+          "median": 6.9,
+          "p95": 7.2,
+          "p99": 7.3,
+          "over33": 2,
+          "stage": "0",
+          "simulated": 8,
+          "calls": "9",
+          "resources": "14/9"
+        },
+        {
+          "scene": "lava-fountains",
+          "width": 1366,
+          "height": 768,
+          "quality": "balanced",
+          "buffer": [
+            1366,
+            768
+          ],
+          "frames": 1153,
+          "median": 6.9,
+          "p95": 7.2,
+          "p99": 7.2,
+          "over33": 0,
+          "stage": "0",
+          "simulated": 8,
+          "calls": "10",
+          "resources": "15/9"
+        },
+        {
+          "scene": "lava-world",
+          "width": 1920,
+          "height": 1080,
+          "quality": "balanced",
+          "buffer": [
+            1920,
+            1080
+          ],
+          "frames": 854,
+          "median": 7.1,
+          "p95": 14,
+          "p99": 14.2,
+          "over33": 0,
+          "stage": "0",
+          "simulated": 8,
+          "calls": "9",
+          "resources": "14/9"
+        },
+        {
+          "scene": "lava-fountains",
+          "width": 1920,
+          "height": 1080,
+          "quality": "balanced",
+          "buffer": [
+            1920,
+            1080
+          ],
+          "frames": 777,
+          "median": 7.2,
+          "p95": 14,
+          "p99": 20.6,
+          "over33": 0,
+          "stage": "0",
+          "simulated": 8.1,
+          "calls": "10",
+          "resources": "15/9"
+        },
+        {
+          "scene": "lava-world",
+          "width": 1920,
+          "height": 1080,
+          "quality": "eco",
+          "buffer": [
+            1536,
+            864
+          ],
+          "frames": 1153,
+          "median": 6.9,
+          "p95": 7.2,
+          "p99": 7.3,
+          "over33": 0,
+          "stage": "0",
+          "simulated": 8,
+          "calls": "9",
+          "resources": "14/9"
+        },
+        {
+          "scene": "lava-fountains",
+          "width": 1920,
+          "height": 1080,
+          "quality": "eco",
+          "buffer": [
+            1536,
+            864
+          ],
+          "frames": 1153,
+          "median": 6.9,
+          "p95": 7.2,
+          "p99": 7.3,
+          "over33": 0,
+          "stage": "0",
+          "simulated": 8,
+          "calls": "10",
+          "resources": "15/9"
+        }
+      ]
+    },
+    {
+      "channel": "msedge",
+      "gpu": "ANGLE (Intel, Intel(R) UHD Graphics (0x0000A78B) Direct3D11 vs_5_0 ps_5_0, D3D11)",
+      "results": [
+        {
+          "scene": "lava-world",
+          "width": 1366,
+          "height": 768,
+          "quality": "balanced",
+          "buffer": [
+            1366,
+            768
+          ],
+          "frames": 1142,
+          "median": 6.9,
+          "p95": 7.1,
+          "p99": 7.3,
+          "over33": 2,
+          "stage": "0",
+          "simulated": 8,
+          "calls": "9",
+          "resources": "14/9"
+        },
+        {
+          "scene": "lava-fountains",
+          "width": 1366,
+          "height": 768,
+          "quality": "balanced",
+          "buffer": [
+            1366,
+            768
+          ],
+          "frames": 1153,
+          "median": 6.9,
+          "p95": 7.1,
+          "p99": 7.2,
+          "over33": 0,
+          "stage": "0",
+          "simulated": 8,
+          "calls": "10",
+          "resources": "15/9"
+        },
+        {
+          "scene": "lava-world",
+          "width": 1920,
+          "height": 1080,
+          "quality": "balanced",
+          "buffer": [
+            1920,
+            1080
+          ],
+          "frames": 877,
+          "median": 7.1,
+          "p95": 14,
+          "p99": 20.8,
+          "over33": 0,
+          "stage": "0",
+          "simulated": 8,
+          "calls": "9",
+          "resources": "14/9"
+        },
+        {
+          "scene": "lava-fountains",
+          "width": 1920,
+          "height": 1080,
+          "quality": "balanced",
+          "buffer": [
+            1920,
+            1080
+          ],
+          "frames": 778,
+          "median": 7.2,
+          "p95": 14.2,
+          "p99": 20.9,
+          "over33": 0,
+          "stage": "0",
+          "simulated": 8,
+          "calls": "10",
+          "resources": "15/9"
+        },
+        {
+          "scene": "lava-world",
+          "width": 1920,
+          "height": 1080,
+          "quality": "eco",
+          "buffer": [
+            1536,
+            864
+          ],
+          "frames": 1153,
+          "median": 6.9,
+          "p95": 7.1,
+          "p99": 7.2,
+          "over33": 0,
+          "stage": "0",
+          "simulated": 8,
+          "calls": "9",
+          "resources": "14/9"
+        },
+        {
+          "scene": "lava-fountains",
+          "width": 1920,
+          "height": 1080,
+          "quality": "eco",
+          "buffer": [
+            1536,
+            864
+          ],
+          "frames": 1153,
+          "median": 6.9,
+          "p95": 7.1,
+          "p99": 7.2,
+          "over33": 0,
+          "stage": "0",
+          "simulated": 8,
+          "calls": "10",
+          "resources": "15/9"
+        }
+      ]
+    }
+  ]
+}

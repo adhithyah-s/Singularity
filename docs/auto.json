@@ -1,0 +1,97 @@
+{
+  "gpu": "ANGLE (Intel, Intel(R) UHD Graphics (0x0000A78B) Direct3D11 vs_5_0 ps_5_0, D3D11)",
+  "elapsed": 71.456,
+  "results": [
+    {
+      "preset": "balanced",
+      "tracking": true,
+      "adaptive": true,
+      "repeat": 1,
+      "ms": {
+        "n": 6155,
+        "median": 7,
+        "p95": 21.3,
+        "max": 117.7
+      },
+      "draws": {
+        "n": 6155,
+        "median": 20,
+        "p95": 24,
+        "max": 26
+      },
+      "changes": [
+        [
+          0,
+          1,
+          1689,
+          950,
+          65536
+        ],
+        [
+          14026,
+          0,
+          1920,
+          1080,
+          65536
+        ],
+        [
+          22045,
+          1,
+          1689,
+          950,
+          65536
+        ],
+        [
+          36071,
+          0,
+          1920,
+          1080,
+          65536
+        ],
+        [
+          44084,
+          1,
+          1689,
+          950,
+          65536
+        ],
+        [
+          52118,
+          2,
+          1536,
+          864,
+          65536
+        ]
+      ],
+      "inference": {
+        "n": 799,
+        "median": 48.7,
+        "p95": 76.7,
+        "max": 98.3
+      },
+      "response": {
+        "n": 799,
+        "median": 63.3,
+        "p95": 100.3,
+        "max": 148.1
+      },
+      "lost": null,
+      "detectorActive": true,
+      "events": [
+        "Aster and Lyra shattered into dust and asteroids",
+        "Black hole captured Cinder",
+        "Black hole captured Sun and Cinder",
+        "Black hole captured Pelagos",
+        "Black hole captured Pelagos and Vesper"
+      ],
+      "resources": "22/13",
+      "sources": 34,
+      "dust": "gpu",
+      "seconds": "00:59.9"
+    }
+  ],
+  "errors": [],
+  "messages": [
+    "INFO: Created TensorFlow Lite XNNPACK delegate for CPU."
+  ]
+}

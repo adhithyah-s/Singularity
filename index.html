@@ -1,0 +1,367 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta name="theme-color" content="#03060d">
+  <title>First Light · Singularity</title>
+  <link rel="icon" href="/orbit.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="/src/scene.css">
+</head>
+<body>
+  <main>
+    <canvas data-view="eclipse" aria-label="First Light. A distant golden star rises behind a blue crescent planet surrounded by orbiting ice." role="img"></canvas>
+    <div id="keyAim" aria-hidden="true" hidden></div>
+    <div id="planets" role="group" aria-label="Follow a planet, star or black hole" hidden></div>
+    <div id="charge" hidden aria-hidden="true"><span>Forming black hole</span></div>
+    <div id="spanLine" hidden aria-hidden="true"></div>
+    <output id="scaleReadout" hidden></output>
+    <div id="mass" hidden><span></span><small></small></div>
+    <div id="editStatus" role="status" hidden></div>
+    <div id="paths" hidden>
+      <span>10 s trail</span>
+      <label>+4 s
+        <select id="forecast" aria-label="Forecast planet, star or black hole" title="Choose a planet, star or black hole to forecast"></select>
+      </label>
+      <button type="button" id="assist" aria-pressed="true" title="Give slow planet and star releases a circular launch (A)" aria-keyshortcuts="A">Orbit assist <span>On</span></button>
+      <button type="button" id="stage" title="Launch two planets and follow the impact at 1× or slower. Home returns to the overview.">
+        <svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path d="M2 12h6m-3-3 3 3-3 3m17-3h-6m3-3-3 3 3 3M12 3v4m0 10v4M8 5l1 2m7-2-1 2m-7 12 1-2m7 2-1-2"/></svg>
+        Stage impact
+      </button>
+      <button type="button" id="nova" title="Trigger a supernova" aria-keyshortcuts="N">
+        <svg viewBox="0 0 24 24" width="17" height="17" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.5">
+          <path d="M12 1l2 8 8 3-8 2-2 9-2-9-8-2 8-3Z M4 4l3 3m10 10 3 3M4 20l3-3M17 7l3-3"/>
+        </svg>
+        <span>Supernova</span>
+      </button>
+      <output id="impactNote" role="status" hidden></output>
+    </div>
+    <div id="tools" role="group" aria-label="Create" hidden>
+      <button id="planetTool" aria-pressed="true" aria-keyshortcuts="1" title="Hold empty space to form a planet (1)">
+        <svg viewBox="0 0 26 26" aria-hidden="true"><circle cx="13" cy="13" r="8"/><path d="M5 14C-8 29 34 6 20 9M9 9l2-1"/></svg>
+        Planet <kbd>1</kbd>
+      </button>
+      <button id="starTool" aria-pressed="false" aria-keyshortcuts="2" title="Hold empty space to grow a star (2)">
+        <svg viewBox="0 0 26 26" aria-hidden="true"><circle cx="13" cy="13" r="6"/><path d="M13 1v3m0 18v3M1 13h3m18 0h3M5 5l2 2m12 12 2 2M5 21l2-2M19 7l2-2"/></svg>
+        Star <kbd>2</kbd>
+      </button>
+      <button id="holeTool" aria-pressed="false" aria-keyshortcuts="B" title="Select and hold empty space, or hold B at the pointer">
+        <svg viewBox="0 0 26 26" aria-hidden="true"><circle cx="13" cy="13" r="6.5" fill="#03040a"/><path d="M7 11C-7 19 10 19 20 14Q29 9 19 10M5 8A10 10 0 0 1 22 9M21 18A10 10 0 0 1 5 19"/></svg>
+        <span>Black hole</span> <kbd>B</kbd>
+      </button>
+    </div>
+    <button id="restore" aria-label="Show controls" title="Show controls (H)" hidden>
+      <svg viewBox="0 0 24 24"><path d="M2 12Q12-3 22 12Q12 27 2 12Z"/><circle cx="12" cy="12" r="3"/></svg>
+    </button>
+    <header>
+      <h1>
+        <button id="scenes" type="button" aria-label="Choose scene" title="Choose scene" aria-haspopup="dialog" aria-controls="library">
+        <svg viewBox="0 0 42 38" width="40" height="38" aria-hidden="true">
+          <circle cx="21" cy="19" r="12.5" stroke-width="1.6"/>
+          <ellipse cx="21" cy="19" rx="21" ry="4" transform="rotate(-30 21 19)" stroke-width="1.3"/>
+          <circle cx="33.6" cy="7.4" r="2.1" fill="currentColor" stroke="none"/>
+        </svg>
+          <b>Explore</b><span><small>Singularity</small><span id="sceneName">First Light</span></span>
+          <svg class="arrow" viewBox="0 0 14 10" aria-hidden="true"><path d="m2 3 5 5 5-5"/></svg>
+        </button>
+      </h1>
+      <button id="demo" type="button" aria-pressed="false" title="Play a one-minute demo from First Light with the webcam off">
+        <svg viewBox="0 0 20 20" width="16" height="16" aria-hidden="true"><path d="M5 3l11 7-11 7z"/><rect x="4" y="4" width="12" height="12" rx="1"/></svg>
+        <span>Play demo</span>
+      </button>
+      <nav aria-label="View">
+        <button id="hands" aria-describedby="privacy" aria-label="Enable hands" aria-pressed="false" title="Enable hands">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 12V5a1.5 1.5 0 0 1 3 0v5-7a1.5 1.5 0 0 1 3 0v7-6a1.5 1.5 0 0 1 3 0v7-4a1.5 1.5 0 0 1 3 0v8a7 7 0 0 1-12 5l-5-7q0-3 3-2l2 2"/></svg>
+          <span>Enable hands</span><small id="privacy">Video stays on this device</small>
+        </button>
+        <button id="overview" type="button" aria-keyshortcuts="O" title="Switch view (O)">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="2.6" fill="currentColor"/><ellipse cx="12" cy="12" rx="11" ry="6.5" transform="rotate(-32 12 12)"/><circle cx="20" cy="6.2" r="1.7" fill="currentColor"/></svg>
+          <span>System view</span>
+        </button>
+        <div id="speaker">
+          <button id="sound" type="button" aria-pressed="false" aria-label="Enable sound (M)" aria-keyshortcuts="M" title="Enable sound (M)">
+            <svg viewBox="0 0 24 24" aria-hidden="true">
+              <path d="M3 9h4l5-4v14l-5-4H3Z"/>
+              <path class="silent" d="m16 10 5 5m0-5-5 5"/>
+              <path class="playing" d="M16 8q4 4 0 8m3-11q7 7 0 14"/>
+            </svg>
+          </button>
+        </div>
+        <button id="settings" aria-haspopup="dialog" aria-label="Settings and files" title="Settings and files">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 7h3m6 0h9M3 17h9m6 0h3"/><circle cx="9" cy="7" r="3"/><circle cx="15" cy="17" r="3"/></svg>
+        </button>
+        <button id="help" aria-label="Controls and shortcuts" title="Controls and shortcuts (?)" aria-keyshortcuts="?" aria-haspopup="dialog">
+          <svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M9 9a3 3 0 1 1 5 2.2Q12 12.5 12 14m0 2.5v.1"/></svg>
+        </button>
+        <button id="hide" aria-label="Hide controls" title="Hide controls (H)" aria-keyshortcuts="H">
+          <svg viewBox="0 0 24 24"><path d="M2 12Q12-3 22 12Q12 27 2 12Z"/><circle cx="12" cy="12" r="3"/></svg>
+        </button>
+        <button id="snapshot" aria-label="Save PNG" title="Save a clean PNG (P)" aria-keyshortcuts="P">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h3l2-3h6l2 3h3a2 2 0 012 2v9a2 2 0 01-2 2H4a2 2 0 01-2-2V9a2 2 0 012-2Z"/><circle cx="12" cy="13" r="4"/></svg>
+        </button>
+        <button id="fullscreen" aria-label="Enter fullscreen" title="Enter fullscreen" aria-keyshortcuts="F" hidden>
+          <svg viewBox="0 0 24 24"><path d="M4 9V4h5m6 0h5v5m0 6v5h-5m-6 0H4v-5"/></svg>
+        </button>
+      </nav>
+    </header>
+    <output id="saved" hidden></output>
+    <section id="tour" hidden aria-label="Guided demonstration">
+      <strong aria-live="polite"></strong><span></span><i aria-hidden="true"></i>
+    </section>
+    <aside id="tracking" hidden>
+      <div id="handStatus" role="status"></div>
+      <meter id="handSignal" min="0" max="1" value="0" aria-label="Recent frames with a tracked hand" title="Share of recent frames with a tracked hand"></meter>
+      <div id="handActions">
+        <button id="previewHands" aria-pressed="false">Preview</button>
+        <button id="calibrate">Calibrate</button>
+        <button id="stopHands">Camera off</button>
+      </div>
+      <video muted playsinline hidden></video>
+    </aside>
+    <i id="handCursor" hidden></i>
+    <dialog id="library" aria-labelledby="libraryTitle">
+      <div class="libraryHead">
+        <form method="dialog">
+          <h2 id="libraryTitle">Scenes</h2>
+          <button type="button" id="showQuality">Settings &amp; files</button>
+          <button aria-label="Close scenes">×</button>
+        </form>
+        <label class="sceneSearch">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="10" cy="10" r="7"/><path d="m15 15 6 6"/></svg>
+          <input id="sceneFilter" type="search" placeholder="Search scenes" aria-label="Search scenes" autocomplete="off" spellcheck="false">
+          <span id="sceneCount" role="status"></span>
+        </label>
+      </div>
+      <div id="catalog">
+        <div id="activities">
+          <button id="learn">Build your first system</button>
+          <button id="challenge">Three-planet challenge</button>
+        </div>
+        <p id="sceneHint">Choosing a scene starts a fresh system.</p>
+        <section class="sceneGroup">
+          <h3>Worlds</h3>
+          <button data-scene="first-light">
+            <img loading="lazy" width="384" height="216" alt="" src="/src/previews/first-light.webp">
+            <span>First Light<small>Watch the eclipse over a ringed world.</small><i>Standard</i></span>
+          </button>
+          <button data-scene="twin-moons">
+            <img loading="lazy" width="384" height="216" alt="" src="/src/previews/twin-moons.webp">
+            <span>Twin Moons<small>Follow Aster and Lyra through Vesper’s shadow.</small><i>Standard</i></span>
+          </button>
+          <button data-scene="comet-passage">
+            <img loading="lazy" width="384" height="216" alt="" src="/src/previews/comet-passage.webp">
+            <span>Comet Passage<small>Ride alongside Aster as its twin tails unfurl.</small><i>Standard</i></span>
+          </button>
+          <button data-scene="meteor-shower">
+            <img loading="lazy" width="384" height="216" alt="" src="/src/previews/meteor-shower.webp">
+            <span>Meteor Shower<small>Watch streaks of light cross the night side of Pelagos.</small><i>Standard</i></span>
+          </button>
+          <button data-scene="polar-night">
+            <img loading="lazy" width="384" height="216" alt="" src="/src/previews/polar-night.webp">
+            <span>Polar Night<small>Follow the northern lights above Vesper’s cloud tops.</small><i>Standard</i></span>
+          </button>
+          <button data-scene="storm-eye">
+            <img loading="lazy" width="384" height="216" alt="" src="/src/previews/storm-eye.webp">
+            <span>Storm Eye<small>Watch lightning ripple through a giant copper cyclone.</small><i>Standard</i><em>Flashing light</em></span>
+          </button>
+          <button data-scene="lava-world">
+            <img loading="lazy" width="384" height="216" alt="" src="/src/previews/lava-world.webp">
+            <span>Lava World<small>Orbit Cinder as molten rivers glow through basalt plates.</small><i>Standard</i></span>
+          </button>
+          <button data-scene="lava-fountains">
+            <img loading="lazy" width="384" height="216" alt="" src="/src/previews/lava-fountains.webp">
+            <span>Lava Fountains<small>Watch four volcanoes throw glowing fragments into space.</small><i>High effects</i></span>
+          </button>
+        </section>
+        <section class="sceneGroup">
+          <h3>Stars</h3>
+          <button data-scene="protostar">
+            <img loading="lazy" width="384" height="216" alt="" src="/src/previews/protostar.webp">
+            <span>Protostar<small>Follow glowing dust as it spirals into a newborn star.</small><i>Standard</i></span>
+          </button>
+          <button data-scene="stellar-jets">
+            <img loading="lazy" width="384" height="216" alt="" src="/src/previews/stellar-jets.webp">
+            <span>Stellar Jets<small>Trace twin streams of plasma above and below the disk.</small><i>High effects</i></span>
+          </button>
+          <button data-scene="neutron-binary">
+            <img loading="lazy" width="384" height="216" alt="" src="/src/previews/neutron-binary.webp">
+            <span>Neutron Binary<small>Orbit two pulsars linked by arcs of glowing plasma.</small><i>High effects</i></span>
+          </button>
+        </section>
+        <section class="sceneGroup">
+          <h3>Deaths and mergers</h3>
+          <button data-scene="binary-dawn">
+            <img loading="lazy" width="384" height="216" alt="" src="/src/previews/binary-dawn.webp">
+            <span>Binary Dawn<small>Two stars sweep into a merger.</small><i>Standard</i><em>Flashing light</em></span>
+          </button>
+          <button data-scene="kilonova">
+            <img loading="lazy" width="384" height="216" alt="" src="/src/previews/kilonova.webp">
+            <span>Kilonova<small>Watch two neutron stars spiral together and erupt.</small><i>High effects</i><em>Flashing light</em></span>
+          </button>
+          <button data-scene="planetary-nebula">
+            <img loading="lazy" width="384" height="216" alt="" src="/src/previews/planetary-nebula.webp">
+            <span>Planetary Nebula<small>Fly through glowing shells of expelled gas.</small><i>High effects</i></span>
+          </button>
+          <button data-scene="white-dwarf">
+            <img loading="lazy" width="384" height="216" alt="" src="/src/previews/white-dwarf.webp">
+            <span>White Dwarf<small>Follow glowing fragments around a stellar core.</small><i>Standard</i></span>
+          </button>
+          <button data-scene="event-horizon">
+            <img loading="lazy" width="384" height="216" alt="" src="/src/previews/event-horizon.webp">
+            <span>Event Horizon<small>Follow a planet into a black hole.</small><i>High effects</i></span>
+          </button>
+        </section>
+        <section class="sceneGroup">
+          <h3>Galaxies</h3>
+          <button data-scene="galaxy">
+            <img loading="lazy" width="384" height="216" alt="" src="/src/previews/galaxy.webp">
+            <span>Galaxy Encounter<small>Watch a tidal bridge form between disks.</small><i>High effects</i></span>
+          </button>
+        </section>
+        <section class="sceneGroup">
+          <h3>Sandbox</h3>
+          <button data-scene="sandbox">
+            <img loading="lazy" width="384" height="216" alt="" src="/src/previews/sandbox.webp">
+            <span>Sandbox<small>Start empty and build your own system.</small><i>Standard</i></span>
+          </button>
+        </section>
+      </div>
+      <section id="preferences" hidden>
+      <label class="setting">Volume <input id="volume" type="range" min="0" max="100" value="45"></label>
+      <label class="setting">Motion
+        <select id="motionSetting"><option value="auto">Use device setting</option><option value="reduce">Reduced</option><option value="full">Full</option></select>
+      </label>
+      <label class="setting"><input type="checkbox" id="readouts"> Show mass, speed and orbital period</label>
+      <label class="setting"><input type="checkbox" id="showPaths" checked> Show trails and predictions</label>
+      <label class="setting"><input type="checkbox" id="reach"> Use smaller hand movements</label>
+      <label id="qualityRow">Quality
+        <select id="quality">
+          <option value="eco">Eco · 16,384</option>
+          <option value="balanced" selected>Balanced · 65,536</option>
+          <option value="high">High · 262,144</option>
+          <option value="cinematic">Cinematic · 1,048,576</option>
+        </select>
+      </label>
+      <label id="adaptRow"><input type="checkbox" id="adaptive" checked> Adjust automatically for smooth motion</label>
+      <div id="metrics"></div>
+      <div id="files">
+        <button id="saveRun">Save run</button>
+        <button id="loadRun">Replay file</button>
+        <button id="record" aria-keyshortcuts="V" aria-describedby="clipHint" hidden>Record video</button>
+        <input hidden type="file" accept=".json,application/json" id="replayFile">
+      </div>
+      <div class="sharing"><button id="shareRun">Copy system link</button><a href="/diagnostics.html">System check</a></div>
+      <input id="shareUrl" aria-label="System link" readonly hidden>
+      <output id="fileStatus"></output>
+      <small id="clipHint"></small>
+      <div id="lastClip" hidden>
+        <a id="downloadClip">Download last clip</a>
+        <button type="button" id="forgetClip" title="Clear this clip from memory">Dismiss</button>
+      </div>
+      </section>
+    </dialog>
+    <dialog id="replaceSystem" aria-labelledby="confirmTitle">
+      <h2 id="confirmTitle">Replace your system?</h2>
+      <p>Your edits will be lost. You can save a run in Settings &amp; files.</p>
+      <form method="dialog"><button autofocus value="keep">Keep editing</button><button value="replace">Replace system</button></form>
+    </dialog>
+    <aside id="lesson" hidden>
+      <div role="status"><strong></strong><span></span></div>
+      <button id="exitLesson">End</button>
+    </aside>
+    <div id="bodyStats" hidden></div>
+    <button id="recording" aria-label="Stop recording and save video" title="Stop and save (V)" hidden>Stop <span></span></button>
+    <output id="clipStatus" hidden></output>
+    <aside id="playback" hidden>Replay <progress aria-label="Replay progress"></progress><button>Take over</button></aside>
+    <dialog id="guide" aria-labelledby="guideTitle">
+      <form method="dialog"><button aria-label="Close help" autofocus>×</button></form>
+      <h2 id="guideTitle">Controls</h2>
+      <p id="fact"></p>
+      <div role="tablist" aria-label="Control method">
+        <button role="tab" id="mouseTab" aria-controls="mouseHelp" aria-selected="true">Mouse</button>
+        <button role="tab" id="touchTab" aria-controls="touchHelp" aria-selected="false" tabindex="-1">Touch</button>
+        <button role="tab" id="handsTab" aria-controls="handsHelp" aria-selected="false" tabindex="-1">Hands</button>
+        <button role="tab" id="keysTab" aria-controls="keysHelp" aria-selected="false" tabindex="-1">Shortcuts</button>
+      </div>
+      <section id="mouseHelp" role="tabpanel" aria-labelledby="mouseTab" tabindex="0">
+        <p>Right-drag to orbit and scroll to zoom. Select a name to follow a body.</p>
+        <p>In System view, choose Planet or Star and hold empty space. Release gently to orbit a star, or sweep and release to throw.</p>
+        <p>Drag one planet onto another to shatter both. Choose Black hole and hold empty space for 0.65 seconds to start a collapse.</p>
+      </section>
+      <section id="touchHelp" role="tabpanel" aria-labelledby="touchTab" tabindex="0" hidden>
+        <p>Slide two fingers together to orbit. Pinch or spread to zoom. Tap a name to follow a body.</p>
+        <p>In System view, pick Planet or Star and hold one finger in empty space. Lift to release or swipe to throw. Drag a body to move it.</p>
+        <p>Choose Black hole and long-press empty space until the ring closes.</p>
+      </section>
+      <section id="handsHelp" role="tabpanel" aria-labelledby="handsTab" tabindex="0" hidden>
+        <p>Enable hands and show an open palm. Video stays on this device. Use Calibrate to set your pinch distance.</p>
+        <p>Pinch over empty space to grow a body or over a planet to grab it. Sweep and open to throw.</p>
+        <p>Hold a fist in empty space for 0.65 seconds to form a black hole. Open early to cancel.</p>
+        <p>Hold two palms apart, then spread or close them to adjust orbits. Lower a hand to finish.</p>
+      </section>
+      <section id="keysHelp" role="tabpanel" aria-labelledby="keysTab" tabindex="0" hidden>
+      <dl>
+        <dt>Aim on focused sky</dt><dd>Arrow keys</dd>
+        <dt>Grow or grab at target</dt><dd>Hold Enter</dd>
+        <dt>Orbit and zoom</dt><dd>Arrows · − / +</dd>
+        <dt>Trigger supernova</dt><dd><kbd>N</kbd></dd>
+        <dt>Create a planet or star</dt><dd><kbd>1</kbd> <kbd>2</kbd></dd>
+        <dt>Black hole in empty space</dt><dd>Hold <kbd>B</kbd> 0.65 s</dd>
+        <dt>Remove black hole</dt><dd><kbd>X</kbd></dd>
+        <dt>Scale system at pointer</dt><dd><kbd>Shift</kbd> + scroll</dd>
+        <dt>Toggle sound</dt><dd><kbd>M</kbd></dd>
+        <dt>Toggle orbit assist</dt><dd><kbd>A</kbd></dd>
+        <dt>Cancel a hold</dt><dd><kbd>Esc</kbd></dd>
+        <dt>Pause or resume</dt><dd><kbd>Space</kbd></dd>
+        <dt>Slower or faster</dt><dd><kbd>[</kbd> <kbd>]</kbd></dd>
+        <dt>Reset simulation</dt><dd><kbd>R</kbd></dd>
+        <dt>Recenter camera</dt><dd><kbd>Home</kbd></dd>
+        <dt>Switch views</dt><dd><kbd>O</kbd></dd>
+        <dt>Hide or show controls</dt><dd><kbd>H</kbd></dd>
+        <dt>Save a clean PNG</dt><dd><kbd>P</kbd></dd>
+        <dt>Start or save a video</dt><dd><kbd>V</kbd></dd>
+        <dt id="fullHint">Fullscreen</dt><dd><kbd>F</kbd></dd>
+        <dt>Open or close help</dt><dd><kbd>?</kbd></dd>
+      </dl>
+      <p>Record up to two minutes. Enable sound first to include the mix. The recording contains only the simulation.</p>
+      </section>
+      <button id="practice">Build your first system</button>
+    </dialog>
+    <footer id="camera" hidden aria-label="Camera controls">
+      <div>
+        <button id="play" type="button">
+          <svg viewBox="0 0 24 24" aria-hidden="true">
+            <g class="skip"><circle cx="12" cy="12" r="9" opacity=".32"/><circle class="progress" cx="12" cy="12" r="9" pathLength="1" transform="rotate(-90 12 12)"/><path d="m11 9 3 3-3 3"/></g>
+            <path class="replay" d="M4 10a8 8 0 1 1 .7 7M4 4v6h6"/>
+          </svg>
+          <span>Skip intro</span>
+        </button>
+        <button id="reset" type="button" title="Recenter (Home)">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="7"/><path d="M12 2v5m0 10v5M2 12h5m10 0h5"/><circle cx="12" cy="12" r="1"/></svg>
+          Recenter
+        </button>
+      </div>
+      <section id="clock" aria-label="Simulation time" hidden>
+        <button id="restart" type="button" aria-label="Reset simulation" aria-keyshortcuts="R" title="Reset orbits, time and speed (R)">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 5v14M19 5 9 12l10 7Z"/></svg>
+        </button>
+        <button id="orbits" type="button" aria-label="Pause orbits and solar activity" aria-keyshortcuts="Space">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 6v12m6-12v12"/></svg>
+        </button>
+        <span class="readout"><span id="paused">Paused</span><time datetime="PT0S">00:00.0</time></span>
+        <button id="slower" type="button" aria-label="Slow down" aria-keyshortcuts="[" title="Slow down ([)">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14"/></svg>
+        </button>
+        <span id="speed" aria-live="polite">1×</span>
+        <button id="faster" type="button" aria-label="Speed up" aria-keyshortcuts="]" title="Speed up (])">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14M12 5v14"/></svg>
+        </button>
+      </section>
+      <p class="mouse"><span class="createHint">Hold to create · Drag to throw</span>Right-drag to orbit <i></i> Scroll to zoom</p>
+      <p class="touch">Drag to orbit <i></i> Pinch to zoom</p>
+    </footer>
+    <p id="problem" role="alert" hidden>First Light needs WebGL 2. Enable graphics acceleration in your browser and reload, or <a href="/diagnostics.html">check your system</a>.</p>
+  </main>
+  <script type="module" src="/src/main.ts"></script>
+</body>
+</html>

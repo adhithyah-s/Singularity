@@ -1,0 +1,49 @@
+{
+  "gpu": "ANGLE (Intel, Intel(R) UHD Graphics (0x0000A78B) Direct3D11 vs_5_0 ps_5_0, D3D11)",
+  "viewport": [
+    1920,
+    1080
+  ],
+  "scene": "first-light",
+  "seed": 42,
+  "preset": "balanced",
+  "adaptive": false,
+  "sound": true,
+  "secondsPerRun": 10,
+  "samples": [
+    {
+      "recording": false,
+      "n": 1086,
+      "median": 7,
+      "p95": 21,
+      "max": 41.8
+    },
+    {
+      "recording": true,
+      "n": 944,
+      "median": 7,
+      "p95": 21.2,
+      "max": 27.9,
+      "finalizeMs": 36,
+      "automatic": true,
+      "bytes": 7209925
+    },
+    {
+      "recording": true,
+      "n": 921,
+      "median": 7,
+      "p95": 21.1,
+      "max": 34.7,
+      "finalizeMs": 22,
+      "automatic": true,
+      "bytes": 7874845
+    },
+    {
+      "recording": false,
+      "n": 1078,
+      "median": 7,
+      "p95": 21,
+      "max": 34.9
+    }
+  ]
+}

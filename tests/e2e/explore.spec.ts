@@ -1,0 +1,187 @@
+import {test,expect,type Page} from './fixtures'
+
+test.use({reducedMotion:'reduce',viewport:{width:960,height:600},deviceScaleFactor:.6})
+
+async function hold(page:Page,x:number,y:number){
+  await page.mouse.move(x,y)
+  await page.mouse.down()
+  await expect(page.locator('#mass span')).toBeVisible()
+  await page.mouse.up()
+}
+
+test('help, tutorial, real throw, edit guard and shared system round trip',async({page})=>{
+  await page.addInitScript(()=>{
+    navigator.mediaDevices.getUserMedia=async()=>{throw Error('Camera disabled')}
+    Object.defineProperty(navigator,'clipboard',{value:{writeText:async()=>{}}})
+  })
+  await page.goto('/?seed=42')
+  await page.locator('#help').click()
+  await page.locator('#touchTab').click()
+  await page.keyboard.press('ArrowRight')
+  await expect(page.locator('#handsHelp')).toBeVisible()
+  await page.locator('#practice').click()
+  const lesson=page.locator('#lesson')
+  await expect(lesson).toContainText('Create a star')
+  await hold(page,480,300)
+  await expect(lesson).toContainText('Add a planet')
+  await hold(page,290,300)
+  await expect(lesson).toContainText('Throw a planet')
+  await page.mouse.move(290,300)
+  await page.mouse.down()
+  await expect(page.locator('canvas')).toHaveAttribute('data-edit','held')
+  await page.mouse.move(290,271,{steps:3})
+  await page.mouse.up()
+  await expect(lesson).toContainText('Make a black hole')
+  await page.mouse.move(680,352)
+  await page.mouse.down()
+  await expect(lesson).toContainText('Complete')
+  await page.mouse.up()
+  await page.locator('#exitLesson').click()
+  await page.locator('#scenes').click()
+  await page.locator('[data-scene=kilonova]').click()
+  await page.getByRole('button',{name:'Keep editing'}).click()
+  await expect(page.locator('#planets button')).toHaveCount(3)
+  await page.locator('#showQuality').click()
+  await page.locator('#readouts').check()
+  await page.locator('#showPaths').uncheck()
+  await page.locator('#shareRun').click()
+  await expect(page.locator('#shareUrl')).toBeVisible()
+  const url=await page.locator('#shareUrl').inputValue()
+  expect(url).toContain('#run=')
+  await page.keyboard.press('Escape')
+  await expect(page.locator('#bodyStats')).toContainText('Mass')
+  const labels=await page.locator('#planets button').allTextContents()
+  await page.goto('/?seed=28')
+  await page.goto(url)
+  await expect(page.locator('#planets button')).toHaveText(labels)
+  await expect(page.locator('#clock')).toHaveAttribute('data-paused','true')
+  await page.locator('#scenes').click()
+  await page.locator('[data-scene=kilonova]').click()
+  await page.getByRole('button',{name:'Replace system'}).click()
+  await expect(page.locator('body')).toHaveAttribute('data-scene','kilonova')
+  expect(page.url()).not.toContain('#run=')
+  await page.goto('/?scene=sandbox#run=broken')
+  await expect(page.locator('#fileStatus')).toContainText('Could not verify')
+})
+
+test('keyboard creation, mobile settings, manual motion override and previews',async({page})=>{
+  await page.setViewportSize({width:390,height:844})
+  await page.goto('/?seed=42')
+  for(const width of [320,360,390,414,768,960,1024,1280]){
+    await page.setViewportSize({width,height:844})
+    const overflow=await page.locator('header button').evaluateAll(items=>items
+      .filter(item=>item.getBoundingClientRect().right>innerWidth).map(item=>item.id))
+    expect(overflow,'Clipped header at width '+width).toEqual([])
+  }
+  await page.setViewportSize({width:390,height:844})
+  await page.goto('/?scene=sandbox')
+  await page.keyboard.press('Tab')
+  await expect(page.locator('#keyAim')).toBeVisible()
+  await page.keyboard.press('2')
+  await page.keyboard.press('ArrowRight')
+  await page.keyboard.down('Enter')
+  await expect(page.locator('#mass span')).toBeVisible()
+  await page.keyboard.up('Enter')
+  await expect(page.locator('#planets .stellar')).toHaveCount(1)
+  await page.locator('#settings').click()
+  await page.locator('#motionSetting').selectOption('full')
+  await expect(page.locator('#clock')).toHaveAttribute('data-paused','false')
+  await page.locator('#motionSetting').selectOption('reduce')
+  await expect(page.locator('#clock')).toHaveAttribute('data-paused','true')
+  await page.locator('#showQuality').click()
+  await page.locator('#sceneFilter').fill('galaxies')
+  await expect(page.locator('#sceneCount')).toHaveText('1 scene')
+  await expect.poll(()=>page.locator('[data-scene=galaxy] img').evaluate((img:HTMLImageElement)=>img.naturalWidth)).toBeGreaterThan(200)
+})
+
+test('diagnostics use synthetic video, release the stream and copy a report',async({page})=>{
+  await page.addInitScript(()=>{
+    Object.defineProperty(navigator,'clipboard',{value:{writeText:async(text:string)=>document.body.dataset.report=text}})
+    navigator.mediaDevices.getUserMedia=async constraints=>{
+      if(constraints?.audio!==false)throw Error('Unexpected audio input')
+      const canvas=document.createElement('canvas')
+      canvas.width=320
+      canvas.height=180
+      const stream=canvas.captureStream(30)
+      const timer=setInterval(()=>{
+        canvas.getContext('2d')!.fillRect(0,0,320,180)
+        if(!stream.active){clearInterval(timer);document.body.dataset.stopped='yes'}
+      },33)
+      return stream
+    }
+  })
+  await page.goto('/diagnostics.html')
+  await expect(page.locator('#vision')).toHaveText('Inference passed',{timeout:35000})
+  await page.locator('#checkCamera').click()
+  await expect(page.locator('#cameraTest')).toHaveText('320 × 180 · Off')
+  await expect(page.locator('body')).toHaveAttribute('data-stopped','yes')
+  await page.locator('#checkAudio').click()
+  await expect(page.locator('#audioTest')).toHaveText('Tone sent to output')
+  await page.locator('#benchmark').click()
+  await expect(page.locator('#fps')).toContainText('FPS · Try',{timeout:10000})
+  await page.locator('#copy').click()
+  await expect(page.locator('body')).toHaveAttribute('data-report',/Inference passed/)
+})
+
+test('challenge counts simulation time and a shared link restores the saved tick',async({page})=>{
+  test.setTimeout(155000)
+  await page.addInitScript(()=>{
+    Object.defineProperty(navigator,'clipboard',{value:{writeText:async()=>{}}})
+    const schedule=window.requestAnimationFrame.bind(window)
+    let time=0,last=-1
+    window.requestAnimationFrame=callback=>schedule(now=>{
+      if(now!==last){
+        last=now
+        time=document.body.dataset.advance?time+65:now
+      }
+      callback(time)
+    })
+  })
+  await page.goto('/?scene=sandbox&seed=42')
+  await page.locator('#scenes').click()
+  await page.locator('#challenge').click()
+  await hold(page,480,300)
+  await expect(page.locator('#planetTool')).toHaveAttribute('aria-pressed','true')
+  for(const x of [570,278,807])await hold(page,x,300)
+  await expect(page.locator('#lesson')).toContainText('3 / 3 planets · 0 / 60 s')
+  await page.evaluate(()=>document.body.dataset.advance='1')
+  await page.locator('#orbits').click()
+  await expect(page.locator('#lesson')).toContainText('Complete',{timeout:110000})
+  await page.locator('#orbits').click()
+  await expect(page.locator('#clock')).toHaveAttribute('data-paused','true')
+  const saved=await page.locator('time').textContent()
+  await page.locator('#settings').click()
+  await page.locator('#shareRun').click()
+  await expect(page.locator('#shareUrl')).toBeVisible()
+  const link=await page.locator('#shareUrl').inputValue()
+  await page.goto('/?seed=3')
+  await page.goto(link)
+  await expect(page.locator('time')).toHaveText(saved!,{timeout:20000})
+  await expect(page.locator('#clock')).toHaveAttribute('data-paused','true')
+  await expect(page.locator('#planets button')).toHaveCount(4)
+})
+
+test('two fingers move the camera without adding a body, long press forms a hole',async({page,context})=>{
+  await page.setViewportSize({width:390,height:844})
+  await page.goto('/?scene=sandbox&seed=42')
+  const cdp=await context.newCDPSession(page)
+  await cdp.send('Emulation.setTouchEmulationEnabled',{enabled:true,maxTouchPoints:2})
+  await page.locator('#starTool').click()
+  const touch=(type:'touchStart'|'touchMove'|'touchEnd',...points:number[][])=>
+    cdp.send('Input.dispatchTouchEvent',{type,touchPoints:points.map(([x,y],id)=>({id,x,y}))})
+  await touch('touchStart',[140,430])
+  await expect(page.locator('#mass span')).toBeVisible()
+  await touch('touchEnd')
+  await expect(page.locator('#planets button')).toHaveCount(1)
+  const crop=()=>page.screenshot({clip:{x:40,y:300,width:300,height:240}})
+  const before=await crop()
+  await touch('touchStart',[80,340],[260,340])
+  await touch('touchMove',[57,380],[310,380])
+  await touch('touchEnd')
+  await expect(page.locator('#planets button')).toHaveCount(1)
+  expect((await crop()).equals(before)).toBe(false)
+  await page.locator('#holeTool').click()
+  await touch('touchStart',[300,525])
+  await expect(page.locator('#planets .hole')).toHaveCount(1)
+  await touch('touchEnd')
+})

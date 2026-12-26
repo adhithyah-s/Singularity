@@ -1,0 +1,672 @@
+{
+  "gpu": "ANGLE (Intel, Intel(R) UHD Graphics (0x0000A78B) Direct3D11 vs_5_0 ps_5_0, D3D11)",
+  "elapsed": 1022.935,
+  "results": [
+    {
+      "preset": "balanced",
+      "tracking": false,
+      "adaptive": false,
+      "repeat": 1,
+      "ms": {
+        "n": 5136,
+        "median": 13.8,
+        "p95": 20.8,
+        "max": 513.9
+      },
+      "draws": {
+        "n": 5136,
+        "median": 20,
+        "p95": 24,
+        "max": 26
+      },
+      "changes": [
+        [
+          0,
+          0,
+          1920,
+          1080,
+          65536
+        ]
+      ],
+      "inference": null,
+      "response": null,
+      "lost": null,
+      "events": [
+        "Aster and Lyra shattered into dust and asteroids",
+        "Black hole captured Cinder",
+        "Black hole captured Sun and Cinder",
+        "Black hole captured Pelagos",
+        "Black hole captured Pelagos and Vesper"
+      ],
+      "resources": "22/13",
+      "sources": 34,
+      "dust": "gpu",
+      "seconds": "00:59.1"
+    },
+    {
+      "preset": "balanced",
+      "tracking": false,
+      "adaptive": false,
+      "repeat": 2,
+      "ms": {
+        "n": 5715,
+        "median": 7.1,
+        "p95": 20.6,
+        "max": 41.8
+      },
+      "draws": {
+        "n": 5715,
+        "median": 20,
+        "p95": 24,
+        "max": 25
+      },
+      "changes": [
+        [
+          0,
+          0,
+          1920,
+          1080,
+          65536
+        ]
+      ],
+      "inference": null,
+      "response": null,
+      "lost": null,
+      "events": [
+        "Aster and Lyra shattered into dust and asteroids",
+        "Black hole captured Cinder",
+        "Black hole captured Sun and Cinder",
+        "Black hole captured Pelagos",
+        "Black hole captured Pelagos and Vesper"
+      ],
+      "resources": "22/13",
+      "sources": 34,
+      "dust": "gpu",
+      "seconds": "01:00.0"
+    },
+    {
+      "preset": "balanced",
+      "tracking": false,
+      "adaptive": false,
+      "repeat": 3,
+      "ms": {
+        "n": 5647,
+        "median": 7.1,
+        "p95": 20.7,
+        "max": 55.5
+      },
+      "draws": {
+        "n": 5647,
+        "median": 20,
+        "p95": 24,
+        "max": 25
+      },
+      "changes": [
+        [
+          0,
+          0,
+          1920,
+          1080,
+          65536
+        ]
+      ],
+      "inference": null,
+      "response": null,
+      "lost": null,
+      "events": [
+        "Aster and Lyra shattered into dust and asteroids",
+        "Black hole captured Cinder",
+        "Black hole captured Sun and Cinder",
+        "Black hole captured Pelagos",
+        "Black hole captured Pelagos and Vesper"
+      ],
+      "resources": "22/13",
+      "sources": 34,
+      "dust": "gpu",
+      "seconds": "01:00.0"
+    },
+    {
+      "preset": "eco",
+      "tracking": false,
+      "adaptive": false,
+      "repeat": 1,
+      "ms": {
+        "n": 7920,
+        "median": 7,
+        "p95": 13.9,
+        "max": 34.8
+      },
+      "draws": {
+        "n": 7920,
+        "median": 20,
+        "p95": 24,
+        "max": 24
+      },
+      "changes": [
+        [
+          0,
+          0,
+          1536,
+          864,
+          16384
+        ]
+      ],
+      "inference": null,
+      "response": null,
+      "lost": null,
+      "events": [
+        "Aster and Lyra shattered into dust and asteroids",
+        "Black hole captured Cinder",
+        "Black hole captured Sun and Cinder",
+        "Black hole captured Pelagos",
+        "Black hole captured Pelagos and Vesper"
+      ],
+      "resources": "21/9",
+      "sources": 34,
+      "dust": "analytic",
+      "seconds": "01:00.0"
+    },
+    {
+      "preset": "eco",
+      "tracking": false,
+      "adaptive": false,
+      "repeat": 2,
+      "ms": {
+        "n": 8010,
+        "median": 7,
+        "p95": 13.8,
+        "max": 27.6
+      },
+      "draws": {
+        "n": 8010,
+        "median": 20,
+        "p95": 24,
+        "max": 24
+      },
+      "changes": [
+        [
+          0,
+          0,
+          1536,
+          864,
+          16384
+        ]
+      ],
+      "inference": null,
+      "response": null,
+      "lost": null,
+      "events": [
+        "Aster and Lyra shattered into dust and asteroids",
+        "Black hole captured Cinder",
+        "Black hole captured Sun and Cinder",
+        "Black hole captured Pelagos",
+        "Black hole captured Pelagos and Vesper"
+      ],
+      "resources": "21/9",
+      "sources": 34,
+      "dust": "analytic",
+      "seconds": "01:00.0"
+    },
+    {
+      "preset": "eco",
+      "tracking": false,
+      "adaptive": false,
+      "repeat": 3,
+      "ms": {
+        "n": 7988,
+        "median": 7,
+        "p95": 13.9,
+        "max": 41.7
+      },
+      "draws": {
+        "n": 7988,
+        "median": 20,
+        "p95": 24,
+        "max": 24
+      },
+      "changes": [
+        [
+          0,
+          0,
+          1536,
+          864,
+          16384
+        ]
+      ],
+      "inference": null,
+      "response": null,
+      "lost": null,
+      "events": [
+        "Aster and Lyra shattered into dust and asteroids",
+        "Black hole captured Cinder",
+        "Black hole captured Sun and Cinder",
+        "Black hole captured Pelagos",
+        "Black hole captured Pelagos and Vesper"
+      ],
+      "resources": "21/9",
+      "sources": 34,
+      "dust": "analytic",
+      "seconds": "01:00.0"
+    },
+    {
+      "preset": "high",
+      "tracking": false,
+      "adaptive": false,
+      "repeat": 1,
+      "ms": {
+        "n": 4506,
+        "median": 13.9,
+        "p95": 20.9,
+        "max": 97
+      },
+      "draws": {
+        "n": 4506,
+        "median": 20,
+        "p95": 25,
+        "max": 26
+      },
+      "changes": [
+        [
+          0,
+          0,
+          1920,
+          1080,
+          262144
+        ]
+      ],
+      "inference": null,
+      "response": null,
+      "lost": null,
+      "events": [
+        "Aster and Lyra shattered into dust and asteroids",
+        "Black hole captured Cinder",
+        "Black hole captured Sun and Cinder",
+        "Black hole captured Pelagos",
+        "Black hole captured Pelagos and Vesper"
+      ],
+      "resources": "22/13",
+      "sources": 34,
+      "dust": "gpu",
+      "seconds": "00:59.9"
+    },
+    {
+      "preset": "high",
+      "tracking": false,
+      "adaptive": false,
+      "repeat": 2,
+      "ms": {
+        "n": 4436,
+        "median": 13.9,
+        "p95": 20.9,
+        "max": 90.4
+      },
+      "draws": {
+        "n": 4436,
+        "median": 20,
+        "p95": 25,
+        "max": 26
+      },
+      "changes": [
+        [
+          0,
+          0,
+          1920,
+          1080,
+          262144
+        ]
+      ],
+      "inference": null,
+      "response": null,
+      "lost": null,
+      "events": [
+        "Aster and Lyra shattered into dust and asteroids",
+        "Black hole captured Cinder",
+        "Black hole captured Sun and Cinder",
+        "Black hole captured Pelagos",
+        "Black hole captured Pelagos and Vesper"
+      ],
+      "resources": "22/13",
+      "sources": 34,
+      "dust": "gpu",
+      "seconds": "00:59.9"
+    },
+    {
+      "preset": "high",
+      "tracking": false,
+      "adaptive": false,
+      "repeat": 3,
+      "ms": {
+        "n": 4050,
+        "median": 13.9,
+        "p95": 22.3,
+        "max": 97
+      },
+      "draws": {
+        "n": 4050,
+        "median": 21,
+        "p95": 25,
+        "max": 26
+      },
+      "changes": [
+        [
+          0,
+          0,
+          1920,
+          1080,
+          262144
+        ]
+      ],
+      "inference": null,
+      "response": null,
+      "lost": null,
+      "events": [
+        "Aster and Lyra shattered into dust and asteroids",
+        "Black hole captured Cinder",
+        "Black hole captured Sun and Cinder",
+        "Black hole captured Pelagos",
+        "Black hole captured Pelagos and Vesper"
+      ],
+      "resources": "22/13",
+      "sources": 34,
+      "dust": "gpu",
+      "seconds": "00:59.9"
+    },
+    {
+      "preset": "cinematic",
+      "tracking": false,
+      "adaptive": false,
+      "repeat": 1,
+      "ms": {
+        "n": 1501,
+        "median": 34.9,
+        "p95": 62.5,
+        "max": 381.9
+      },
+      "draws": {
+        "n": 1501,
+        "median": 22,
+        "p95": 26,
+        "max": 27
+      },
+      "changes": [
+        [
+          0,
+          0,
+          1920,
+          1080,
+          1048576
+        ]
+      ],
+      "inference": null,
+      "response": null,
+      "lost": null,
+      "events": [
+        "Aster and Lyra shattered into dust and asteroids",
+        "Black hole captured Cinder",
+        "Black hole captured Sun and Cinder",
+        "Black hole captured Pelagos",
+        "Black hole captured Pelagos and Vesper"
+      ],
+      "resources": "22/13",
+      "sources": 34,
+      "dust": "gpu",
+      "seconds": "00:59.0"
+    },
+    {
+      "preset": "cinematic",
+      "tracking": false,
+      "adaptive": false,
+      "repeat": 2,
+      "ms": {
+        "n": 1520,
+        "median": 34.8,
+        "p95": 69.3,
+        "max": 430.5
+      },
+      "draws": {
+        "n": 1520,
+        "median": 22,
+        "p95": 26,
+        "max": 28
+      },
+      "changes": [
+        [
+          0,
+          0,
+          1920,
+          1080,
+          1048576
+        ]
+      ],
+      "inference": null,
+      "response": null,
+      "lost": null,
+      "events": [
+        "Aster and Lyra shattered into dust and asteroids",
+        "Black hole captured Cinder",
+        "Black hole captured Sun and Cinder",
+        "Black hole captured Pelagos",
+        "Black hole captured Pelagos and Vesper"
+      ],
+      "resources": "22/13",
+      "sources": 34,
+      "dust": "gpu",
+      "seconds": "00:58.4"
+    },
+    {
+      "preset": "cinematic",
+      "tracking": false,
+      "adaptive": false,
+      "repeat": 3,
+      "ms": {
+        "n": 1266,
+        "median": 48.5,
+        "p95": 69.7,
+        "max": 367.9
+      },
+      "draws": {
+        "n": 1266,
+        "median": 22,
+        "p95": 26,
+        "max": 28
+      },
+      "changes": [
+        [
+          0,
+          0,
+          1920,
+          1080,
+          1048576
+        ]
+      ],
+      "inference": null,
+      "response": null,
+      "lost": null,
+      "events": [
+        "Aster and Lyra shattered into dust and asteroids",
+        "Black hole captured Cinder",
+        "Black hole captured Sun and Cinder",
+        "Black hole captured Pelagos",
+        "Black hole captured Pelagos and Vesper"
+      ],
+      "resources": "22/13",
+      "sources": 34,
+      "dust": "gpu",
+      "seconds": "00:58.4"
+    },
+    {
+      "preset": "balanced",
+      "tracking": true,
+      "adaptive": false,
+      "repeat": 1,
+      "ms": {
+        "n": 3423,
+        "median": 13.5,
+        "p95": 48.5,
+        "max": 111.2
+      },
+      "draws": {
+        "n": 3423,
+        "median": 21,
+        "p95": 25,
+        "max": 28
+      },
+      "changes": [
+        [
+          0,
+          0,
+          1920,
+          1080,
+          65536
+        ]
+      ],
+      "inference": null,
+      "response": null,
+      "lost": null,
+      "events": [
+        "Aster and Lyra shattered into dust and asteroids",
+        "Black hole captured Cinder",
+        "Black hole captured Sun and Cinder",
+        "Black hole captured Pelagos",
+        "Black hole captured Pelagos and Vesper"
+      ],
+      "resources": "22/13",
+      "sources": 34,
+      "dust": "gpu",
+      "seconds": "00:59.4"
+    },
+    {
+      "preset": "balanced",
+      "tracking": true,
+      "adaptive": false,
+      "repeat": 2,
+      "ms": {
+        "n": 4067,
+        "median": 13.2,
+        "p95": 34.8,
+        "max": 139.3
+      },
+      "draws": {
+        "n": 4067,
+        "median": 20,
+        "p95": 25,
+        "max": 27
+      },
+      "changes": [
+        [
+          0,
+          0,
+          1920,
+          1080,
+          65536
+        ]
+      ],
+      "inference": null,
+      "response": null,
+      "lost": null,
+      "events": [
+        "Aster and Lyra shattered into dust and asteroids",
+        "Black hole captured Cinder",
+        "Black hole captured Sun and Cinder",
+        "Black hole captured Pelagos",
+        "Black hole captured Pelagos and Vesper"
+      ],
+      "resources": "22/13",
+      "sources": 34,
+      "dust": "gpu",
+      "seconds": "00:59.8"
+    },
+    {
+      "preset": "balanced",
+      "tracking": true,
+      "adaptive": false,
+      "repeat": 3,
+      "ms": {
+        "n": 4659,
+        "median": 7.1,
+        "p95": 34.6,
+        "max": 131.9
+      },
+      "draws": {
+        "n": 4659,
+        "median": 20,
+        "p95": 24,
+        "max": 26
+      },
+      "changes": [
+        [
+          0,
+          0,
+          1920,
+          1080,
+          65536
+        ]
+      ],
+      "inference": null,
+      "response": null,
+      "lost": null,
+      "events": [
+        "Aster and Lyra shattered into dust and asteroids",
+        "Black hole captured Cinder",
+        "Black hole captured Sun and Cinder",
+        "Black hole captured Pelagos",
+        "Black hole captured Pelagos and Vesper"
+      ],
+      "resources": "22/13",
+      "sources": 34,
+      "dust": "gpu",
+      "seconds": "00:59.9"
+    },
+    {
+      "preset": "balanced",
+      "tracking": true,
+      "adaptive": true,
+      "repeat": 1,
+      "ms": {
+        "n": 4855,
+        "median": 7.1,
+        "p95": 28.1,
+        "max": 111.3
+      },
+      "draws": {
+        "n": 4855,
+        "median": 20,
+        "p95": 24,
+        "max": 26
+      },
+      "changes": [
+        [
+          0,
+          0,
+          1920,
+          1080,
+          65536
+        ],
+        [
+          50396,
+          1,
+          1689,
+          950,
+          65536
+        ]
+      ],
+      "inference": null,
+      "response": null,
+      "lost": null,
+      "events": [
+        "Aster and Lyra shattered into dust and asteroids",
+        "Black hole captured Cinder",
+        "Black hole captured Sun and Cinder",
+        "Black hole captured Pelagos",
+        "Black hole captured Pelagos and Vesper"
+      ],
+      "resources": "22/13",
+      "sources": 34,
+      "dust": "gpu",
+      "seconds": "00:59.5"
+    }
+  ],
+  "errors": [
+    "INFO: Created TensorFlow Lite XNNPACK delegate for CPU."
+  ]
+}
