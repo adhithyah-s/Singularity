@@ -1,4 +1,4 @@
-import { CameraFollow, duration, home, orbit, recenter, reveal, zoom, type Pose } from './camera'
+import { arrive, CameraFollow, duration, home, orbit, recenter, reveal, zoom, type Pose } from './camera'
 import type { Simulation } from '../core/simulation'
 import { attachClock } from '../ui/clock'
 import type { PlanetEditor } from './editor'
@@ -14,6 +14,7 @@ import { controlsHelp, motionPreference } from '../ui/controlsHelp'
 import { guidedDemo } from '../ui/demo'
 import { snapshots } from '../ui/snapshots'
 import { videoClips } from '../ui/videoClips'
+import { observatory } from '../ui/observatory'
 import { scenePicker } from '../ui/scenePicker'
 import { recordings } from '../ui/recordings'
 import type { Recording } from '../core/replay'
@@ -23,7 +24,7 @@ import { presets } from './resolution'
 import type { Quality } from '../simulation/dust'
 import { ticksPerSecond } from '../simulation/paths'
 
-type Motion = 'eclipse' | 'return' | 'still'
+type Motion = 'arrival' | 'eclipse' | 'return' | 'still'
 export type Tracking={weights:number[],breakup?:{hit:Shatter,weight:number}}
 
 export function controlView(canvas:HTMLCanvasElement, sim:Simulation, draw:(pose:Pose,seconds:number,time:number,overview:boolean,focus:Tracking)=>void,editor:PlanetEditor) {
@@ -56,6 +57,7 @@ export function controlView(canvas:HTMLCanvasElement, sim:Simulation, draw:(pose
     })
   }
   let current:SceneId='first-light'
+  observatory(abort.signal,()=>current,()=>sim.skySeed)
   let explicit=params.has('scene')
   let loading=false
   let viewChange:ViewTransition|undefined
@@ -294,7 +296,7 @@ export function controlView(canvas:HTMLCanvasElement, sim:Simulation, draw:(pose
     clearTimeout(touchTimer)
     touchStart=undefined
   }
-  let pose={...home}, start={...home}
+  let pose={...home}, start={...home}, destination={...home}
   let motion:Motion='still'
   const follow=new CameraFollow()
   let frame=0, elapsed=0, previous=0, lastDraw=0
@@ -328,7 +330,7 @@ export function controlView(canvas:HTMLCanvasElement, sim:Simulation, draw:(pose
     canvas.dataset.view=system?'system':'eclipse'
     bar.dataset.view=canvas.dataset.view
     canvas.setAttribute('aria-label',system?scenes[current].title+'. Use arrow keys to aim, hold Enter to create or grab, or hold B for a black hole. Select a name to follow it.':closeDescription)
-    view.querySelector('span')!.textContent=system?'Eclipse view':'System view'
+    view.querySelector('span')!.textContent=system?'Watch eclipse':'Explore orbits'
     names.hidden=!system
     tools.hidden=key.hidden=!system
     track(-1,true)
@@ -398,10 +400,10 @@ export function controlView(canvas:HTMLCanvasElement, sim:Simulation, draw:(pose
       // Do not count shader compilation, hidden tabs or a long stall as flight.
       if(previous) elapsed+=Math.min(50,Math.max(0,time-previous))
       previous=time
-      const f=Math.min(1,elapsed/(motion==='eclipse'?duration:900))
-      pose=motion==='eclipse'?reveal(f):recenter(start,f)
+      const f=Math.min(1,elapsed/(motion==='arrival'?2000:motion==='eclipse'?duration:900))
+      pose=motion==='arrival'?arrive(destination,f):motion==='eclipse'?reveal(f):recenter(start,f)
       if(motion==='eclipse') bar.style.setProperty('--progress',String(f))
-      if(f===1){ pose={...home}; mode('still') }
+      if(f===1){ pose=motion==='arrival'?destination:{...home}; mode('still') }
     }else if(follow.active){
       pose=follow.advance(pose,delta)
       if(!follow.active) canvas.dataset.motion='still'
@@ -432,7 +434,7 @@ export function controlView(canvas:HTMLCanvasElement, sim:Simulation, draw:(pose
       metrics.title=canvas.dataset.gpu??''
     }
     snapshot()
-    audio.update(overview)
+    audio.update(overview,current)
     if(demo.active || !sim.paused || motion!=='still' || follow.active || transition<1 || charge.active || editor.active || (overview&&editor.settling)) request()
     else lastDraw=0
   }
@@ -472,7 +474,7 @@ export function controlView(canvas:HTMLCanvasElement, sim:Simulation, draw:(pose
     sim.enqueue({type:'pause',value:media.matches})
     request()
     if(media.matches) track(tracking,true)
-    if(media.matches && (motion!=='still'||follow.active))change({...home})
+    if(media.matches && (motion!=='still'||follow.active))change(motion==='arrival'?destination:{...home})
   },opts)
   canvas.addEventListener('contextmenu',e=>e.preventDefault(),opts)
   canvas.addEventListener('pointerdown',e=>{
@@ -627,7 +629,7 @@ export function controlView(canvas:HTMLCanvasElement, sim:Simulation, draw:(pose
   },opts)
   window.addEventListener('keydown',e=>{
     if(e.ctrlKey || e.metaKey || e.altKey) return
-    if(document.querySelector('#library[open],#replaceSystem[open]'))return
+    if(document.querySelector('#library[open],#replaceSystem[open],#sceneLink[open]'))return
     if(e.key==='?'){if(!e.repeat) help();e.preventDefault();return}
     if(guide.open||e.target instanceof HTMLInputElement) return
     if(!e.repeat&&e.key.toLowerCase()==='v'){clip();return}
@@ -764,8 +766,27 @@ export function controlView(canvas:HTMLCanvasElement, sim:Simulation, draw:(pose
     replaceSystem(()=>{
       library.close()
       guide.close()
-      selectScene(id)
-      if(activity)lesson.start(activity)
+      if(activity||media.matches||id===current){
+        selectScene(id)
+        if(activity)lesson.start(activity)
+        return
+      }
+      function enter(){
+        selectScene(id)
+        if(media.matches)return
+        destination={...pose}
+        pose=arrive(destination,0)
+        mode('arrival')
+        request()
+      }
+      finishTransition()
+      if(!document.startViewTransition){enter();return}
+      const pending=viewChange=document.startViewTransition(()=>{
+        if(viewChange!==pending)return
+        viewChange=undefined
+        enter()
+        draw(pose,sim.seconds,performance.now(),overview,focus)
+      })
     })
   }
   document.querySelector('#practice')!.addEventListener('click',()=>explore('sandbox','learn'),opts)

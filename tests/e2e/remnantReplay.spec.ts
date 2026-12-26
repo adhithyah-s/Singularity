@@ -28,7 +28,10 @@ test('remnant scenes survive twenty switches and a saved run without growing GPU
   })
   expect(resources[1]).toMatch(/^\d+\/\d+$/)
   expect(new Set(resources.slice(1)).size).toBe(1)
-  const clickMenu=()=>page.locator('#settings').click()
+  const clickMenu=async()=>{
+    await page.locator('#settings').click()
+    await page.locator('#showFiles').click()
+  }
   const save=async()=>{
     await clickMenu()
     const download=page.waitForEvent('download')

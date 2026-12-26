@@ -6,6 +6,7 @@ import {sameScene} from './scenePixels'
 async function save(page:Page):Promise<Recording>{
   await page.locator('#settings').click()
   const download=page.waitForEvent('download')
+  await page.locator('#showFiles').click()
   await page.locator('#saveRun').click()
   const file=await download
   const data=JSON.parse(await readFile(await file.path(),'utf8'))
@@ -51,6 +52,7 @@ test('a fresh page verifies and replays a real saved collision without camera ac
   expect(JSON.stringify(run)).not.toMatch(/landmarks|video|image|webcam|pointer|clientX/i)
   await page.goto('/?scene=sandbox')
   await page.locator('#settings').click()
+  await page.locator('#showFiles').click()
   const choose=(data:Recording)=>page.locator('#replayFile').setInputFiles({
     name:'run.json',mimeType:'application/json',buffer:Buffer.from(JSON.stringify(data))
   })

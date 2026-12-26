@@ -674,7 +674,9 @@ export function createSystem(maps:ReturnType<typeof createMaps>,weatherOffset:T.
         const shift=portrait*(1-focus)*T.MathUtils.clamp((x-w*.5)*.85,-61,61)
         const left=T.MathUtils.clamp(x+shift,42,w-42)
         label.style.setProperty('--leader',String(T.MathUtils.clamp(1-Math.abs(shift)/32,0,1)))
-        const above=labelY>h-(w<630?170:115)
+        // Keep projected names clear of the filmstrip and the left-hand actions.
+        const footer=h<=540?150:left<Math.min(w,410)?(w<=365?330:290):195
+        const above=labelY>h-footer
         label.classList.toggle('above',above)
         const top=above?(state.hole?Math.max(w<846?164:120,y-radius*2.28-55):y-radius-55):labelY
         label.style.transform='translate3d('+left+'px,'+top+'px,0) translateX(-50%)'

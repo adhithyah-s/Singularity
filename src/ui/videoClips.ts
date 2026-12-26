@@ -89,7 +89,7 @@ export function videoClips(canvas:HTMLCanvasElement,mix:()=>SoundTap|undefined,d
         download.download='Singularity-'+Date.now()+(blob.type.startsWith('video/mp4')?'.mp4':'.webm')
         last.hidden=false
         download.click()
-        notify('Video ready · Also available in Scenes')
+        notify('Video ready · Also available in Files')
       }
       recorder.start(1000)
       status.hidden=true

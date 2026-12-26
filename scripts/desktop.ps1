@@ -1,4 +1,4 @@
-param([switch]$Check)
+param([switch]$Check,[switch]$VerifyOnly)
 $ErrorActionPreference='Stop'
 $root=Split-Path -Parent $PSScriptRoot
 Set-Location -LiteralPath $root
@@ -68,13 +68,14 @@ $exe=Join-Path $out 'Singularity.exe'
 & "$env:WINDIR\Microsoft.NET\Framework64\v4.0.30319\csc.exe" /nologo /target:winexe /platform:x64 /optimize+ "/out:$exe" "/win32icon:$folder\app.ico" "/resource:$folder\site.zip,site.zip" "/resource:$folder\headers.txt,headers.txt" /r:System.IO.Compression.dll /r:System.Windows.Forms.dll /r:System.Drawing.dll "/r:$out\Microsoft.Web.WebView2.Core.dll" "/r:$out\Microsoft.Web.WebView2.WinForms.dll" desktop\Singularity.cs
 if($LASTEXITCODE){throw 'Compilation failed'}
 Write-Output "Built $exe"
-if($Check){
+if($Check -or $VerifyOnly){
   $process=Start-Process -FilePath $exe -ArgumentList '--self-test' -PassThru -WindowStyle Hidden
   if(!$process.WaitForExit(270000)){throw 'Desktop check timed out'}
   Get-Content "$out\self-test.log"
   if($process.ExitCode -ne 0){throw 'Desktop check failed'}
   Move-Item -LiteralPath "$out\self-test.log" -Destination $folder
 }
+if($VerifyOnly){return}
 [IO.Compression.ZipFile]::CreateFromDirectory($out,"$folder\desktop.zip")
 Copy-Item -LiteralPath "$folder\desktop.zip" -Destination "$release\Singularity-Desktop-x64.zip" -Force
 New-Item -ItemType Directory -Path "$release\Desktop" -Force | Out-Null

@@ -55,6 +55,7 @@ try{
       if(!file){
         const retry=page.waitForEvent('download')
         await page.locator('#scenes').click()
+        await page.locator('#showFiles').click()
         await page.locator('#downloadClip').click()
         file=await retry
         await page.keyboard.press('Escape')

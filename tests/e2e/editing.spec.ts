@@ -1,5 +1,5 @@
 import { test,expect,type Page } from './fixtures'
-import { sameScene } from './scenePixels'
+import { sameScene, simulationImage } from './scenePixels'
 
 async function open(page:Page){
   const errors:string[]=[]
@@ -47,9 +47,9 @@ test('hold grows one planet, rejects the Sun, cancels, tracks, and resets',async
 
 test('cancel restores the image, assist can be disabled, and a sweep changes the path',async({page},info)=>{
   const errors=await open(page)
-  const image=()=>page.screenshot({clip:{x:0,y:125,width:1280,height:490}})
+  const image=()=>simulationImage(page)
   const initial=await image()
-  const mass=page.locator('#mass')
+  const mass=page.locator('#mass span')
   const grab=async()=>{
     await page.mouse.move(865,405)
     await page.mouse.down()
@@ -58,8 +58,11 @@ test('cancel restores the image, assist can be disabled, and a sweep changes the
   }
   await grab()
   await expect(mass).toHaveText('Orbit assist')
+  await expect(page.locator('#mass small')).toHaveText('Release to orbit · Sweep to launch')
   await page.keyboard.press('Escape')
   await page.mouse.up()
+  await expect(page.locator('#mass')).toBeHidden()
+  await expect(page.locator('#planets button')).toHaveText(['Cinder','Pelagos','Vesper'])
   await expect.poll(async()=>sameScene(page,initial,await image())).toBe(true)
   await page.locator('#assist').click()
   await grab()

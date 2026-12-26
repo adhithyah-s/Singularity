@@ -1,3 +1,16 @@
+import type { SceneId } from '../simulation/scenes'
+
+// Relative bass and upper-register gains. Keep the sustained middle voices
+// continuous while the sound changes colour as the camera arrives.
+const balance:Record<SceneId,[number,number]>={
+  'first-light':[1,1], 'twin-moons':[.82,1.22], 'comet-passage':[.75,1.5],
+  'meteor-shower':[.93,1.36], 'polar-night':[.72,1.28], 'storm-eye':[1.16,.68],
+  'lava-world':[1.14,.43], 'lava-fountains':[1.12,.84], protostar:[1.04,1.12],
+  'stellar-jets':[.89,1.43], 'neutron-binary':[.78,1.56], kilonova:[1.08,1.34],
+  'binary-dawn':[1.07,1.03], 'planetary-nebula':[.69,1.35], 'white-dwarf':[.64,1.6],
+  'event-horizon':[1.2,.22], galaxy:[.9,1.21], sandbox:[.83,.85]
+}
+
 // Eight slow changes of voicing. Shared notes sustain through the changes.
 // Frequencies are in Hz, followed by the gain at each eight-second interval.
 const parts=[
@@ -42,23 +55,36 @@ export function ambience(ctx:BaseAudioContext,bus:AudioNode){
     const pan=ctx.createStereoPanner()
     pan.pan.value=sign*.55
     pan.connect(bus)
-    return {pan,sign}
+    const bands=[ctx.createGain(),ctx.createGain(),ctx.createGain()]
+    for(const band of bands)band.connect(pan)
+    return {pan,sign,bands}
   })
   for(const [i,[hz,...levels]] of parts.entries()){
     const envelope=expression(ctx,levels)
-    for(const {pan,sign} of sides){
+    for(const {bands,sign} of sides){
       const oscillator=ctx.createOscillator(),amp=ctx.createGain()
       oscillator.setPeriodicWave(wave)
       oscillator.frequency.value=hz
       oscillator.detune.value=sign*(i===0 ? .45 : 1.1+i%4*.48)
       amp.gain.value=0
       envelope.connect(amp.gain)
-      oscillator.connect(amp).connect(pan)
+      oscillator.connect(amp).connect(bands[hz<200?0:hz<320?1:2])
       oscillator.start()
     }
   }
-  return (scale:number)=>{
+  let current:SceneId='first-light'
+  function scene(id:SceneId){
+    if(id===current)return
+    current=id
+    const [bass,air]=balance[id]
+    for(const {bands} of sides){
+      bands[0].gain.setTargetAtTime(bass,ctx.currentTime,.45)
+      bands[2].gain.setTargetAtTime(air,ctx.currentTime,.45)
+    }
+  }
+  function widen(scale:number){
     const width=Math.min(.94,.55*Math.sqrt(scale))
     for(const {pan,sign} of sides)pan.pan.setTargetAtTime(width*sign,ctx.currentTime,.35)
   }
+  return {widen,scene}
 }

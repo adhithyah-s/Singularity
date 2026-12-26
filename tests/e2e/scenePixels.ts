@@ -1,4 +1,15 @@
 import type { Page } from '@playwright/test'
+import { readFile } from 'node:fs/promises'
+
+// The observatory fades independently of the simulation. Use the app's PNG
+// export to compare every WebGL pixel, without the controls or focus outline.
+export async function simulationImage(page:Page){
+  const pending=page.waitForEvent('download')
+  await page.keyboard.press('p')
+  const file=await pending
+  try{return await readFile(await file.path())}
+  finally{await file.delete()}
+}
 
 // Distinguish real scene motion from one-level rounding of blended dust
 // at a handful of pixels. Never ignore a larger change, even in one channel.

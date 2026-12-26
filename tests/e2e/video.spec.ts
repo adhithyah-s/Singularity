@@ -17,6 +17,7 @@ test('a saved video plays with the local mix, excludes overlays and releases bot
   await page.locator('#sound').click()
   await page.locator('#settings').click()
   await page.locator('#adaptive').uncheck()
+  await page.locator('#showFiles').click()
   await page.locator('#record').click()
   await expect(page.locator('#recording')).toBeVisible()
   expect(await page.evaluate(()=>document.querySelector('#recording')!.getBoundingClientRect().bottom
@@ -65,6 +66,7 @@ test('a saved video plays with the local mix, excludes overlays and releases bot
 
 test('a silent demo can be recorded without interrupting playback',async({page})=>{
   await page.goto('/?seed=42')
+  await expect(page.locator('canvas')).toHaveAttribute('data-ready','true')
   await page.keyboard.press('v')
   await expect(page.locator('#recording')).toBeVisible()
   expect(await page.evaluate(()=>document.querySelector('#recording')!.getBoundingClientRect().bottom
@@ -78,7 +80,7 @@ test('a silent demo can be recorded without interrupting playback',async({page})
   await expect(page.locator('#demo')).toHaveAttribute('aria-pressed','true')
 })
 
-test('a blocked automatic download can be retried and dismissed in Scenes',async({page})=>{
+test('a blocked automatic download can be retried and dismissed in Files',async({page})=>{
   await page.addInitScript(()=>{
     const click=HTMLAnchorElement.prototype.click
     HTMLAnchorElement.prototype.click=function(){
@@ -92,6 +94,7 @@ test('a blocked automatic download can be retried and dismissed in Scenes',async
   await page.waitForTimeout(1600)
   await page.locator('#recording').click()
   await page.locator('#settings').click()
+  await page.locator('#showFiles').click()
   const link=page.locator('#downloadClip')
   await expect(link).toBeVisible({timeout:15000})
   const file=page.waitForEvent('download')
@@ -106,6 +109,7 @@ test('PNG stays available without a video encoder',async({page})=>{
   await page.addInitScript(()=>Object.defineProperty(window,'MediaRecorder',{value:undefined}))
   await page.goto('/?seed=42')
   await page.locator('#settings').click()
+  await page.locator('#showFiles').click()
   await expect(page.locator('#record')).toBeHidden()
   await expect(page.locator('#clipHint')).toContainText('PNG')
   await page.keyboard.press('Escape')

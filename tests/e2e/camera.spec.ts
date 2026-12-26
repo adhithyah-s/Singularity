@@ -52,6 +52,9 @@ test('interrupt, orbit, zoom, recenter, skip and replay the eclipse', async ({pa
   await page.mouse.move(330,360)
   await state('eclipse')
   await state('still')
+  // The full replay outlasts the idle fade. Compare with the same HUD visible.
+  await page.mouse.move(332,360)
+  await expect(page.locator('#observatory')).toHaveCSS('opacity','1')
   expect(await atRest()).toBe(true)
   await page.keyboard.press('ArrowLeft')
   await state('still')

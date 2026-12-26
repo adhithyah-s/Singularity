@@ -1,5 +1,5 @@
 import { test,expect } from './fixtures'
-import { sameScene } from './scenePixels'
+import { sameScene, simulationImage } from './scenePixels'
 
 test('full trails, paused forecast selection and reset render without WebGL errors',async({page},info)=>{
   const errors:string[]=[]
@@ -10,7 +10,7 @@ test('full trails, paused forecast selection and reset render without WebGL erro
   await page.goto('/?view=system&seed=42')
   await expect(page.locator('canvas')).toHaveAttribute('data-ready','true')
   const select=page.getByRole('combobox',{name:'Forecast planet'})
-  const image=()=>page.screenshot({clip:{x:0,y:120,width:1120,height:415}})
+  const image=()=>simulationImage(page)
   await expect(select).toHaveValue('Pelagos')
   const initial=await image()
   await select.selectOption('Cinder')
@@ -26,6 +26,8 @@ test('full trails, paused forecast selection and reset render without WebGL erro
   expect((await image()).equals(frozen)).toBe(true)
   await select.selectOption('Pelagos')
   await page.locator('#restart').click()
+  await expect(page.locator('time')).toHaveText('00:00.0')
+  await expect(select).toHaveValue('Pelagos')
   await expect.poll(async()=>sameScene(page,initial,await image())).toBe(true)
   expect(errors).toEqual([])
 })
@@ -39,7 +41,7 @@ test('system view follows a planet and resets all orbits without restarting the 
   await page.goto('/?seed=42')
   const canvas=page.locator('canvas')
   await expect(canvas).toHaveAttribute('data-ready','true')
-  await page.getByRole('button',{name:'System view'}).click()
+  await page.getByRole('button',{name:'Explore orbits'}).click()
   await expect(canvas).toHaveAttribute('data-view','system')
   const names=page.locator('#planets button')
   await expect(names).toHaveText(['Cinder','Pelagos','Vesper'])

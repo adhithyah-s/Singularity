@@ -33,11 +33,73 @@ export function scenePicker(signal:AbortSignal,prepare:()=>void,choose:(id:Scene
   const warning=hint.textContent
   const catalog=panel.querySelector<HTMLElement>('#catalog')!
   const settings=panel.querySelector<HTMLElement>('#preferences')!
+  const universes=panel.querySelector<HTMLElement>('#universes')!
+  const fileButton=panel.querySelector<HTMLButtonElement>('#showFiles')!
   const heading=panel.querySelector<HTMLElement>('#libraryTitle')!
   const switcher=panel.querySelector<HTMLButtonElement>('#showQuality')!
   const groups=Array.from(panel.querySelectorAll<HTMLElement>('.sceneGroup'))
+  const film=document.getElementById('film')!
+  const strip=groups.map(group=>{
+    const section=document.createElement('section')
+    const label=group.querySelector('h3')!
+    section.setAttribute('aria-label',label.textContent!)
+    const heading=document.createElement('div')
+    heading.append(label.cloneNode(true))
+    section.append(heading)
+    for(const original of group.querySelectorAll<HTMLButtonElement>('button[data-scene]')){
+      const button=document.createElement('button')
+      const id=sceneId(original.dataset.scene!)
+      button.title=scenes[id].title+(original.querySelector('em')?' · Flashing light':'')
+      button.setAttribute('aria-label',button.title)
+      button.dataset.preview=id
+      const caption=document.createElement('span')
+      caption.textContent=scenes[id].title
+      button.append(original.querySelector('img')!.cloneNode(true),caption)
+      if(original.querySelector('em'))button.classList.add('flashes')
+      button.addEventListener('click',()=>{prepare();choose(id)},{signal})
+      section.append(button)
+    }
+    return section
+  })
+  film.replaceChildren(...strip)
+  const back=document.querySelector<HTMLButtonElement>('#previousScenes')!
+  const next=document.querySelector<HTMLButtonElement>('#nextScenes')!
+  function boundaries(){
+    back.disabled=film.scrollLeft<1
+    next.disabled=film.scrollLeft+film.clientWidth>=film.scrollWidth-1
+  }
+  function showActive(){
+    const item=film.querySelector<HTMLElement>('[aria-pressed=true]')
+    if(!item||!film.clientWidth)return
+    const left=item.getBoundingClientRect().left-film.getBoundingClientRect().left
+    film.scrollLeft+=left-(film.clientWidth-item.clientWidth)/2
+    boundaries()
+  }
+  const size=new ResizeObserver(showActive)
+  size.observe(film.parentElement!)
+  signal.addEventListener('abort',()=>size.disconnect())
+  film.addEventListener('scroll',boundaries,{signal,passive:true})
+  for(const arrow of [back,next]){
+    arrow.addEventListener('click',()=>{
+      film.scrollBy({left:(arrow===back?-1:1)*film.clientWidth*.8,
+        behavior:document.body.classList.contains('reduced')?'instant':'smooth'})
+    },{signal})
+  }
+  film.addEventListener('keydown',event=>{
+    if(event.key!=='ArrowLeft'&&event.key!=='ArrowRight')return
+    event.preventDefault()
+    event.stopPropagation()
+    const buttons=Array.from(film.querySelectorAll('button'))
+    const index=buttons.indexOf(event.target as HTMLButtonElement)
+    buttons[index+(event.key==='ArrowLeft'?-1:1)]?.focus()
+  },{signal})
+  film.addEventListener('wheel',event=>{
+    if(event.deltaY&&!event.ctrlKey){
+      event.preventDefault()
+      film.scrollLeft+=event.deltaY
+    }
+  },{signal,passive:false})
   const quality=panel.querySelector<HTMLSelectElement>('#quality')!
-  const labels=Array.from(quality.options,option=>option.text)
   const entries=Array.from(options,button=>({button,text:(button.dataset.scene+' '+button.closest('section')!.querySelector('h3')!.textContent+' '+button.textContent).toLowerCase()}))
   function search(){
     const words=filter.value.toLowerCase().trim().split(/\s+/)
@@ -71,26 +133,43 @@ export function scenePicker(signal:AbortSignal,prepare:()=>void,choose:(id:Scene
       filter.focus()
     }
   },{signal})
-  function open(preferences:boolean){
+  function open(view:'explore'|'settings'|'files'){
+    const preferences=view==='settings'
+    const files=view==='files'
     if(!panel.open)prepare()
     filter.value=''
     search()
-    catalog.hidden=preferences
+    catalog.hidden=preferences||files
     settings.hidden=!preferences
-    filter.parentElement!.hidden=preferences
-    heading.textContent=preferences?'Settings':'Explore'
-    switcher.textContent=preferences?'Explore':'Settings & files'
-    panel.querySelector('form button:last-child')!.setAttribute('aria-label',preferences?'Close settings':'Close scenes')
+    universes.hidden=!files
+    filter.parentElement!.hidden=catalog.hidden
+    heading.textContent=preferences?'Settings':files?'Files':'Explore'
+    switcher.textContent=preferences?'Explore':'Settings'
+    fileButton.textContent=files?'Explore':'Files'
+    panel.querySelector('form button:last-child')!.setAttribute('aria-label','Close '+view)
     panel.scrollTop=0
     if(!panel.open)panel.showModal()
+    if(files){panel.querySelector<HTMLButtonElement>('#saveRun')!.focus({preventScroll:true});return}
     if(preferences){quality.focus({preventScroll:true});return}
     const active=panel.querySelector<HTMLButtonElement>('[data-scene][aria-pressed=true]')
     active?.focus({preventScroll:true})
     if(active&&active.offsetTop+active.offsetHeight>panel.clientHeight)active.scrollIntoView({block:'center'})
   }
-  switcher.addEventListener('click',()=>open(!!settings.hidden),{signal})
-  trigger.addEventListener('click',()=>open(false),{signal})
-  document.querySelector('#settings')!.addEventListener('click',()=>open(true),{signal})
+  switcher.addEventListener('click',()=>open(settings.hidden?'settings':'explore'),{signal})
+  fileButton.addEventListener('click',()=>open(universes.hidden?'files':'explore'),{signal})
+  trigger.addEventListener('click',()=>open('explore'),{signal})
+  document.querySelector('#settings')!.addEventListener('click',()=>open('settings'),{signal})
+  const expand=document.querySelector<HTMLButtonElement>('#expandView')!
+  expand.hidden=!document.fullscreenEnabled
+  document.addEventListener('fullscreenchange',()=>{
+    expand.textContent=document.fullscreenElement?'Exit fullscreen':'Fullscreen'
+  },{signal})
+  for(const [shortcut,target] of [['saveImage','snapshot'],['expandView','fullscreen']]){
+    document.getElementById(shortcut)!.addEventListener('click',()=>{
+      panel.close()
+      document.getElementById(target)!.click()
+    },{signal})
+  }
   for(const activity of ['learn','challenge'] as const){
     document.getElementById(activity)!.addEventListener('click',()=>choose('sandbox',activity),{signal})
   }
@@ -103,10 +182,13 @@ export function scenePicker(signal:AbortSignal,prepare:()=>void,choose:(id:Scene
     document.body.dataset.scene=id
     const title=scenes[id].title
     name.textContent=title
+    document.getElementById('synopsis')!.textContent=catalog.querySelector('button[data-scene="'+id+'"] small')!.textContent
+    for(const item of film.querySelectorAll<HTMLButtonElement>('button')){
+      const active=item.dataset.preview===id
+      item.setAttribute('aria-pressed',String(active))
+    }
+    showActive()
     document.getElementById('fact')!.textContent=title+' · '+facts[id]
-    // These close-ups have their own effects instead of the orbital belt.
-    const noBelt=id==='planetary-nebula'||id==='white-dwarf'||id==='lava-world'||id==='lava-fountains'
-    labels.forEach((label,i)=>{quality.options[i].text=noBelt?label.split(' · ')[0]:label})
     trigger.setAttribute('aria-label','Explore scenes, current scene '+title)
     document.title=title+' · Singularity'
     for(const button of options)button.setAttribute('aria-pressed',String(button.dataset.scene===id))

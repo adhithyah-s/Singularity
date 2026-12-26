@@ -39,7 +39,7 @@ export function webcam(frame:(sample:Sample)=>void,reset:()=>void){
     button.setAttribute('aria-pressed','false')
     button.title=message?'Retry hands':'Enable hands'
     button.setAttribute('aria-label',button.title)
-    button.querySelector('span')!.textContent=button.title
+    button.querySelector('span')!.textContent=message?'Retry hands':'Use my hands'
     reset()
   }
   async function start(){

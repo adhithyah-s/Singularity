@@ -20,6 +20,16 @@ export function reveal(t:number):Pose {
   }
 }
 
+// Ease into the scene's own framing without changing the simulation or its clock.
+export function arrive(target:Pose,t:number):Pose {
+  const remaining=1-smooth(clamp(t,0,1))
+  return {...target,
+    yaw:target.yaw-.32*remaining,
+    pitch:target.pitch+.09*remaining,
+    zoom:target.zoom*Math.exp(-.31*remaining)
+  }
+}
+
 export function recenter(start:Pose,t:number):Pose {
   const f=1-smooth(clamp(t,0,1))
   const angle=Math.atan2(Math.sin(start.yaw),Math.cos(start.yaw))

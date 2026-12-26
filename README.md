@@ -68,15 +68,15 @@ The staging script creates a fresh folder under `.browser-check` with the browse
 
 ### Exploring planetary surfaces
 
-For a [view below the rings](docs/screenshots/ring-shadow-1366.png), open **First Light**, switch to **System view** and select **Pelagos**. Zoom in and right-drag until the sunlit side faces you. Watch for dark bands on the clouds and the planet's shadow on the ice.
+For a [view below the rings](docs/screenshots/ring-shadow-1366.png), open **First Light**, select **Explore orbits** and select **Pelagos**. Zoom in and right-drag until the sunlit side faces you. Watch for dark bands on the clouds and the planet's shadow on the ice.
 
-In **System view**, click a planet's name to follow it. Zoom in with the wheel or **+**, then right-drag to see the night side. **Space** pauses the clouds and rotation. **Home** returns to the system.
+In the **Explore orbits** view, click a planet's name to follow it. Zoom in with the wheel or **+**, then right-drag to see the night side. **Space** pauses the clouds and rotation. **Home** returns to the system.
 
 Look for glowing fissures on [Cinder](docs/screenshots/cinder-1366.png), turquoise shallows and polar lights on [Pelagos](docs/screenshots/pelagos-1366.png), and spiral storms on [Vesper](docs/screenshots/vesper-1366.png). Planets you create keep their terrain as they orbit. Their colors shift with distance from the nearest star.
 
 ### Supernova and neutron stars
 
-In **System view**, click **Supernova** or press **N**. In First Light the default target is the Sun. Choose another star in the forecast list to target it instead. Hover over the control to confirm its name. The button reads **Neutron star** for a remnant. Press **[** to slow the expansion, **Space** to pause or **R** to reset.
+In the **Explore orbits** view, click **Supernova** or press **N**. In First Light the default target is the Sun. Choose another star in the forecast list to target it instead. Hover over the control to confirm its name. The button reads **Neutron star** for a remnant. Press **[** to slow the expansion, **Space** to pause or **R** to reset.
 
 This is a manual sandbox experiment. Every normal star is eligible, including the simulated Sun. A core retains 38% of its original mass and its velocity. The new gravity changes forecasts and can release orbiting worlds. The luminous shell represents the ejected mass visually. Its gas exerts no additional force. The rotating beams, size and timescale are illustrative.
 
@@ -84,11 +84,13 @@ Run `node scripts/impact-clip.mjs --nova` after building to record the scene wit
 
 ### Find a scene
 
-In the local source build, choose **Explore** and press **/** to search by group, name or description. Use the arrow keys to move through the results and **Enter** to choose. A single match opens directly with **Enter** from the search box. Switching scenes starts fresh. Choose **Settings & files → Save run** to keep your edits. **Copy system link** encodes the run in a URL fragment. It restores the system at the saved tick after local verification. Links use the current site address. A localhost link requires the same app running at that address. Use a replay file when the compressed fragment exceeds 32,000 characters.
+Use the thumbnail strip to browse scenes. Swipe or scroll across the strip, or focus a thumbnail and use the arrow keys. A two-second camera move brings each new scene into view. Select **Settings → Motion** to skip this movement. The controls fade after three seconds of inactivity and stay visible during keyboard use. **Share scene** copies a link to the starting scene and sky.
+
+Choose **Explore** and press **/** to search by group, name or description. Use the arrow keys to move through the results and **Enter** to choose. A single match opens directly with **Enter** from the search box. Switching scenes starts fresh. Choose **Files → Save this universe** to keep your edits. **Copy universe link** encodes the run in a URL fragment. It restores the system at the saved tick after local verification. Links use the current site address. A localhost link requires the same app running at that address. Use a replay file when the compressed fragment exceeds 32,000 characters.
 
 Under **Explore**, **Build your first system** guides you through a star, a planet, a throw and a black hole. **Three-planet challenge** counts 60 simulation seconds with three gravitationally bound planets. Editing restarts the timer. In System view, Tab to the sky, use the arrows to aim, Shift for finer steps and hold Enter to place or move a body. Open **?** for input-specific instructions and the current scene’s science note.
 
-In **Settings & files**, use the Motion menu to follow the device preference or choose Reduced or Full. Reduced pauses a newly loaded system and softens flashes. The optional readout uses simulation units and estimates orbital period from the selected body and its strongest stellar attractor. Multi-body encounters can change that estimate. **System check** offers a short benchmark of its own test scene, a user-triggered camera check, a test tone and a copyable report.
+In **Settings**, use the Motion menu to follow the device preference or choose Reduced or Full. Reduced pauses a newly loaded system and softens flashes. The optional readout uses simulation units and estimates orbital period from the selected body and its strongest stellar attractor. Multi-body encounters can change that estimate. **System check** offers a short benchmark of its own test scene, a user-triggered camera check, a test tone and a copyable report.
 
 - **[Lava World](docs/screenshots/lava-world-1366.png)** follows Cinder in a close orbit around a moving star. A day lasts 15 simulation seconds. Look for dark basalt plates, glowing rifts and shifting pools on the night side.
 - **[Lava Fountains](docs/screenshots/lava-fountains-1366.png)** pulls back to show four erupting vents. Right-drag for a side view and press **[** to slow time. Droplets launch with the spin of the crust, cool and fall back. Eco draws 12,000 instead of 24,000. The droplets are visual tracers and add no mass. **R** repeats the opening shot. If reduced motion is on, **Space** starts playback.
@@ -111,7 +113,7 @@ In **Settings & files**, use the Motion menu to follow the device preference or 
 
 - **[Twin Moons](docs/screenshots/twin-moons-1366.png)** opens as Aster casts a shadow across Vesper. Choose **Aster** or **Lyra** in the forecast menu to follow that moon. Choose **Vesper** to see [both orbits](docs/screenshots/moon-orbits-1366.png). Press **R** to return to the opening alignment.
 
-- **First Light** opens with the eclipse. Switch to System view and choose **Stage impact**. At 1× speed or slower the camera follows Lyra and coasts with the wreckage. Press **[** to slow down, **Space** to pause or **Home** to pull back. Reduced motion keeps the overview. Turn on sound with **M**.
+- **First Light** opens with the eclipse. Select **Explore orbits** and choose **Stage impact**. At 1× speed or slower the camera follows Lyra and coasts with the wreckage. Press **[** to slow down, **Space** to pause or **Home** to pull back. Reduced motion keeps the overview. Turn on sound with **M**.
 - **Binary Dawn** starts two stars on a collision course. After they merge, hold over clear space near the new star and release slowly with orbit assist on. The new planet inherits the moving star's velocity plus a sideways orbital velocity.
 - **Event Horizon** follows a black hole as a small world crosses the gas disk and falls in. Press **[** to slow the pass or **R** to see it again.
 - **Galaxy Encounter** follows two disks as their gravity stretches a bridge of dust. In **Sandbox**, create a star first. You can always return to the library.
@@ -153,9 +155,9 @@ Choose **Enable hands** and allow camera access only if desired. Show an open pa
 
 The video preview is optional. The local worker takes one frame at a time. Losing tracking cancels a pending throw after a short grace period. **Camera off**, a hidden page, a lost graphics context or starting the demo stops capture. Returning to the tab requires another activation. Microphone access is disabled by the server policy. The production server binds to loopback and restricts connections and workers to the same origin. Sound volume and mute preference are stored locally. The application does not persist webcam frames or hand landmarks.
 
-**Save run** exports JSON with scene seeds, simulation commands, contacts and a final snapshot. **Replay file** verifies the run locally before replacing the current scene. The limits are one hour of simulation, 20,000 actions and 4 MiB. Very heavy files can exceed the 30-second verification timeout. Viewpoint, sound and hand data are excluded. **Take over** resumes live editing.
+**Save this universe** exports JSON with scene seeds, simulation commands, contacts and a final snapshot. **Open a saved universe** verifies the run locally before replacing the current scene. The limits are one hour of simulation, 20,000 actions and 4 MiB. Very heavy files can exceed the 30-second verification timeout. Viewpoint, sound and hand data are excluded. **Take over** resumes live editing.
 
-**Record video** captures only the WebGL canvas at up to 30 fps. Turn on sound before starting to include the app mix. The volume and mute controls still apply. If muted at the start, the clip stays silent. The recording stops on **V**, the visible Stop button, a hidden tab, a lost graphics context or two minutes. Wait for the download before closing the page. If the download is blocked, open Scenes and select **Download last clip**. Only the last completed video stays in memory, until you dismiss it, finish another recording or close the page. Short takes are preferable on constrained devices. The browser chooses WebM or MP4 from its supported encoders. PNG still works without a video encoder.
+**Record video** captures only the WebGL canvas at up to 30 fps. Turn on sound before starting to include the app mix. The volume and mute controls still apply. If muted at the start, the clip stays silent. The recording stops on **V**, the visible Stop button, a hidden tab, a lost graphics context or two minutes. Wait for the download before closing the page. If the download is blocked, open **Files** and select **Download last clip**. Only the last completed video stays in memory, until you dismiss it, finish another recording or close the page. Short takes are preferable on constrained devices. The browser chooses WebM or MP4 from its supported encoders. PNG still works without a video encoder.
 
 ## Graphics and limits
 
@@ -230,6 +232,8 @@ The scene delivered about 14% fewer animation callbacks during recording. The ex
 ## Reproduce the checks
 
 After a production build, run `node scripts/impact-clip.mjs` to record a slow-motion collision with the sandbox's own audio into `release/Singularity-Impact.webm`. Run `npm.cmd run screenshots -- --impact-only` for the two fixed-time collision screenshots.
+
+For a temporary WebView2 check without replacing the local release, run `npm.cmd run build` followed by `powershell.exe -NoProfile -File scripts/desktop.ps1 -VerifyOnly`. It checks the scene strip, local fonts and camera-off startup.
 
 Run `npm.cmd run check-desktop` after `npm.cmd run desktop` to check the extracted desktop ZIP. Two consecutive launches exercise the same clean test profile with Node removed from the search path. Each launch checks the opening scene, the camera-off hand controls, a generated frame through the local worker and the black hole, planetary nebula, white dwarf and two volcanic scenes.
 

@@ -1,0 +1,71 @@
+import {test,expect} from './fixtures'
+
+test('the desktop filmstrip navigates without steering the camera and the controls wake on keyboard input',async({page})=>{
+  await page.setViewportSize({width:1366,height:768})
+  await page.emulateMedia({reducedMotion:'no-preference'})
+  await page.goto('/?seed=42')
+  const canvas=page.locator('canvas')
+  await expect(canvas).toHaveAttribute('data-ready','true')
+  const strip=page.locator('#film')
+  await expect(strip.locator('section')).toHaveCount(5)
+  await expect(strip.locator('button')).toHaveCount(18)
+  await strip.locator('button').first().focus()
+  await page.keyboard.press('ArrowRight')
+  await expect(strip.locator('button').nth(1)).toBeFocused()
+  await expect(canvas).toHaveAttribute('data-motion','eclipse')
+  await page.keyboard.press('Enter')
+  await expect(canvas).toHaveAttribute('data-motion','arrival')
+  await expect(canvas).toHaveAttribute('data-motion','still',{timeout:15000})
+  await expect(page.locator('#sceneName')).toHaveText('Twin Moons')
+  await expect(page.locator('#observatory')).toHaveCSS('opacity','1')
+  await page.mouse.click(5,5,{button:'right'})
+  await expect(page.locator('#observatory')).toHaveCSS('opacity','0',{timeout:6500})
+  await page.keyboard.press('Tab')
+  await expect(page.locator('#observatory')).toHaveCSS('opacity','1')
+})
+
+test.describe('phone',()=>{
+  test.use({isMobile:true,hasTouch:true,viewport:{width:390,height:844},reducedMotion:'reduce'})
+  test('scene selection, sharing, portrait and landscape settings work by touch',async({page})=>{
+    await page.addInitScript(()=>{
+      Object.defineProperty(navigator,'clipboard',{value:{writeText:async(text:string)=>document.body.dataset.copied=text}})
+    })
+    await page.goto('/?seed=42')
+    const scene=page.locator('[data-preview="event-horizon"]')
+    await expect(page.locator('#observatory')).toHaveCSS('opacity','0',{timeout:6000})
+    await page.locator('[data-preview="twin-moons"]').tap()
+    await expect(page.locator('#observatory')).toHaveCSS('opacity','1')
+    await expect(page.locator('#sceneName')).toHaveText('First Light')
+    await scene.tap()
+    await expect(page.locator('#sceneName')).toHaveText('Event Horizon')
+    await expect(page.locator('#synopsis')).toContainText('black hole')
+    await expect(page.locator('canvas')).toHaveAttribute('data-motion','still')
+    await expect(scene).toHaveAttribute('aria-pressed','true')
+    await page.locator('#shareScene').tap()
+    const link=new URL((await page.locator('body').getAttribute('data-copied'))!)
+    expect(link.searchParams.get('scene')).toBe('event-horizon')
+    expect(link.searchParams.get('seed')).toBe('42')
+    await page.goto(link.href)
+    await expect(scene).toBeInViewport({ratio:.98})
+    for(const [width,height] of [[390,844],[320,640],[844,390]]){
+      await page.setViewportSize({width,height})
+      await expect(scene).toBeInViewport({ratio:.98})
+      const small=await page.locator('header button:visible,.actions button:visible,#clock button:visible').evaluateAll(buttons=>
+        buttons.filter(b=>{
+          const rect=b.getBoundingClientRect()
+          return rect.width<44||rect.height<44||rect.right>innerWidth
+        }).map(b=>b.id))
+      expect(small).toEqual([])
+      await page.locator('#settings').tap()
+      const sheet=page.locator('#library')
+      const box=(await sheet.boundingBox())!
+      expect(box.y+box.height).toBeCloseTo(height,0)
+      await expect(page.locator('#quality')).toBeVisible()
+      await expect(page.locator('#saveRun')).toBeHidden()
+      await page.locator('#showFiles').tap()
+      await expect(page.locator('#saveRun')).toBeVisible()
+      await expect(page.locator('#quality')).toBeHidden()
+      await page.locator('#library form button:last-child').tap()
+    }
+  })
+})

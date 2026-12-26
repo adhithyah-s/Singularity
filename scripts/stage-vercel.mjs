@@ -6,10 +6,11 @@ import headers from './headers.json' with { type: 'json' }
 const staging = resolve('.browser-check')
 await mkdir(staging, { recursive: true })
 const site = await mkdtemp(join(staging, 'vercel-'))
-const assets = (await readdir('dist/assets')).filter(file => /\.(js|css|webp)$/.test(file))
+const assets = (await readdir('dist/assets')).filter(file => /\.(js|css|webp|woff2)$/.test(file))
 if (!assets.some(file => /^index-.*\.js$/.test(file))) throw Error('Run npm run build first')
 const files = [
   'index.html', 'diagnostics.html', 'orbit.svg', 'models/hand_landmarker.task',
+  'licenses/cormorant-OFL.txt', 'licenses/plex-OFL.txt',
   'licenses/three-MIT.txt', 'licenses/mediapipe-LICENSE.txt', 'licenses/mediapipe-NOTICE.txt',
   ...assets.map(file => 'assets/' + file),
   ...['vision_wasm_internal', 'vision_wasm_module_internal'].flatMap(name =>

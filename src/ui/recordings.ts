@@ -40,7 +40,7 @@ export function recordings(sim:Simulation,scene:()=>SceneId,load:(tape:Recording
   },opts)
   document.querySelector('#loadRun')!.addEventListener('click',()=>input.click(),opts)
   // URL fragments stay in the browser. Use the same validated simulation data
-  // as Save run, with a smaller transport limit for messaging clients.
+  // as the JSON export, with a smaller transport limit for messaging clients.
   const maxLink=32000
   document.querySelector('#shareRun')!.addEventListener('click',async()=>{
     cancel()
@@ -51,7 +51,7 @@ export function recordings(sim:Simulation,scene:()=>SceneId,load:(tape:Recording
       const stream=new Blob([text]).stream().pipeThrough(new CompressionStream('gzip'))
       const bytes=new Uint8Array(await new Response(stream).arrayBuffer())
       if(id!==generation)return
-      if(bytes.length>maxLink*.75)throw Error('Link too long. Use Save run to share a file.')
+      if(bytes.length>maxLink*.75)throw Error('Link too long. Use Save this universe to share a file.')
       const url=new URL(location.pathname,location.origin)
       url.searchParams.set('scene',scene())
       url.hash='run='+btoa(String.fromCharCode(...bytes)).replaceAll('+','-').replaceAll('/','_')
@@ -66,7 +66,7 @@ export function recordings(sim:Simulation,scene:()=>SceneId,load:(tape:Recording
         status.textContent='Copy the selected link to share your system.'
       }
     }catch(error){
-      if(id===generation)status.textContent=error instanceof Error?error.message:'Use Save run to share this system.'
+      if(id===generation)status.textContent=error instanceof Error?error.message:'Use Save this universe to share this system.'
     }
   },opts)
   async function verify(file:File|string){
@@ -105,6 +105,7 @@ export function recordings(sim:Simulation,scene:()=>SceneId,load:(tape:Recording
     queueMicrotask(()=>{
       if(signal.aborted)return
       document.getElementById('settings')!.click()
+      document.getElementById('showFiles')!.click()
       void verify(fragment)
     })
   }

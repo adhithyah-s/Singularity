@@ -143,6 +143,7 @@ sealed class Singularity : Form {
             case ".wasm": return "application/wasm";
             case ".svg": return "image/svg+xml";
             case ".webp": return "image/webp";
+            case ".woff2": return "font/woff2";
             case ".txt": return "text/plain; charset=utf-8";
             default: return "application/octet-stream";
         }
@@ -178,7 +179,7 @@ sealed class Singularity : Form {
         throw new Exception("Timed out " + label + " " + await core.ExecuteScriptAsync("document.body.innerText.slice(0,350)"));
     }
     async Task Check(CoreWebView2 core) {
-        await Ready(core,"/","document.querySelector('canvas[data-ready=true]') && window.isSecureContext","First Light");
+        await Ready(core,"/","document.querySelector('canvas[data-ready=true]') && window.isSecureContext && document.querySelectorAll('#film button').length===18 && document.fonts.check('500 40px \"Cormorant Garamond\"') && document.fonts.check('16px \"IBM Plex Sans\"')","First Light, scene strip and local fonts");
         await Ready(core,"/?view=system&seed=42&check=hands","document.querySelector('canvas[data-ready=true]') && document.querySelector('#beginCheck') && document.querySelector('#hands').getAttribute('aria-pressed')==='false' && navigator.mediaDevices","hand controls with camera off");
         await Ready(core,"/diagnostics.html","document.querySelector('#graphics')?.textContent==='Frame rendered' && document.querySelector('#vision')?.textContent==='Inference passed'","WebGL and generated frame through the hand worker");
         await Ready(core,"/?scene=event-horizon&seed=42","document.querySelector('canvas[data-ready=true]') && document.body.dataset.scene==='event-horizon'","Event Horizon");

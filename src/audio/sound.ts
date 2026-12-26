@@ -1,3 +1,4 @@
+import type { SceneId } from '../simulation/scenes'
 import { Vector3 } from 'three'
 import { mixer } from './mixer'
 import type { Simulation } from '../core/simulation'
@@ -88,11 +89,12 @@ export function sound(sim:Simulation,editor:PlanetEditor,signal:AbortSignal){
   },opts)
   document.addEventListener('visibilitychange',()=>{clear();gain()},opts)
   signal.addEventListener('abort',()=>{void ctx?.close()})
-  function update(overview:boolean){
+  function update(overview:boolean,scene:SceneId){
     if(!mix||muted||document.hidden)return
     if(resets!==sim.resets){clear();resets=sim.resets}
     if(revision!==sim.revision){approaching.clear();revision=sim.revision}
     const camera=editor.camera
+    mix.scene(scene)
     mix.form(editor.grabbed<0?editor.preview?.mass??0:0,sim.scaleFactor)
     // Stage impact inserts a pair at once. Keep that setup silent so the
     // actual collision is the first cue.

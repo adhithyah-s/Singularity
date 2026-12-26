@@ -31,6 +31,8 @@ for (const name of files) await copyFile(join(pkg, name), join(wasm, name))
 const licenses=join(root,'public/licenses')
 await mkdir(licenses,{recursive:true})
 for(const [name,path] of [
+  ['cormorant-OFL.txt','@fontsource/cormorant-garamond/LICENSE'],
+  ['plex-OFL.txt','@fontsource/ibm-plex-sans/LICENSE'],
   ['three-MIT.txt','three/LICENSE'],
   ['mediapipe-LICENSE.txt','@mediapipe/tasks-vision/LICENSE'],
   ['mediapipe-NOTICE.txt','@mediapipe/tasks-vision/NOTICE']

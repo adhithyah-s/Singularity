@@ -66,7 +66,7 @@ export function mixer(ctx:BaseAudioContext){
   limit.curve=Float32Array.from({length:2049},(_,i)=>.76*Math.tanh((i-1024)/780))
   master.gain.value=0
   bus.connect(limit).connect(master).connect(ctx.destination)
-  const widen=ambience(ctx,bus)
+  const {widen,scene}=ambience(ctx,bus)
   const warm=ctx.createPeriodicWave([0,0,0,0,0],[0,1,.52,.28,.12])
   const core=ctx.createOscillator(),formation=ctx.createGain()
   formation.gain.value=0
@@ -107,6 +107,7 @@ export function mixer(ctx:BaseAudioContext){
   }
   let lastHit=-Infinity,previousMass=0,previousScale=1
   return {
+    scene,
     volume(v:number){master.gain.setTargetAtTime(v,ctx.currentTime,v===0 ? .015 : .12)},
     // Tap the same limited, volume-controlled mix as the speakers. Disconnect
     // just this branch when a clip ends so normal playback stays connected.
@@ -147,6 +148,7 @@ export function mixer(ctx:BaseAudioContext){
       const play=free.start(time,tail)
       // Low pressure wave with audible overtones on smaller speakers.
       const root=nova?36.71:capture?41.2:stellar?55:73.42
+      if(stellar)resonance(play,time,110,158,pan*.2,.088*weight,.12,tail*.52)
       if(nova)resonance(play,time,220,330,pan*.3,.024,.95,tail)
       resonance(play,time,root,root*(1.24+.09*size),pan*.3,.19*weight,.094,tail*.66)
       // A later, wider bloom fills the middle as the initial rumble fades.

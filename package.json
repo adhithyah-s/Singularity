@@ -25,6 +25,8 @@
     "e2e": "playwright test"
   },
   "dependencies": {
+    "@fontsource/cormorant-garamond": "6.0.0",
+    "@fontsource/ibm-plex-sans": "6.0.0",
     "@mediapipe/tasks-vision": "1.5.0",
     "three": "0.187.0"
   },
