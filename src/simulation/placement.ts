@@ -41,6 +41,23 @@ export function orbitVelocity(star:Body,body:Body):Vector{
   return tangent.map((v,k)=>v*scale+star.velocity[k]) as Vector
 }
 
+// Orbit assist specifies relative speed. Share the recoil in the original
+// center-of-mass frame so a massive companion takes the smaller orbit.
+// Apply the same shift to satellites and debris to preserve their local motion.
+export function balanceStar(bodies:Body[],star:Body,rocks:Pick<Body,'velocity'>[]=[]){
+  const previous=bodies.find(b=>b.id===star.id)
+  const total=bodies.reduce((sum,b)=>sum+b.mass,0)
+  if(!total||!star.star)return
+  const fraction=star.mass/(previous?total:total+star.mass)
+  for(let k=0;k<3;k++){
+    const drift=previous?.velocity[k]??bodies.reduce((sum,b)=>sum+b.mass*b.velocity[k],0)/total
+    const shift=(drift-star.velocity[k])*fraction
+    for(const b of bodies)if(b!==previous)b.velocity[k]+=shift
+    for(const rock of rocks)rock.velocity[k]+=shift
+    star.velocity[k]+=shift
+  }
+}
+
 export function newBlackHole(host:Body,id:number,position:Vector):Body{
   // Share the host's drift. Giving the hole circular launch speed here
   // put the Sun into a permanent binary whenever orbit assist was on.

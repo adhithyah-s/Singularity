@@ -88,6 +88,14 @@ test('the original Sun can be dragged into an active hole while paused',async({p
   await page.mouse.up()
   await page.locator('#orbits').click()
   await expect(page.locator('#impactNote')).toHaveText('Black hole captured Sun')
+  await page.waitForFunction(()=>parseFloat(document.querySelector('time')!.dateTime.slice(2))>=2)
+  const hole=page.locator('#planets .hole')
+  await expect(hole).toHaveAttribute('aria-pressed','false')
+  const x=await hole.evaluate(el=>{
+    const rect=el.getBoundingClientRect()
+    return rect.left+rect.width/2
+  })
+  expect(x).toBeCloseTo(640,0)
 })
 
 test('charge, cancel, create once, drop a planet, remove and rearm',async({page})=>{
@@ -134,4 +142,25 @@ test('charge, cancel, create once, drop a planet, remove and rearm',async({page}
   await page.keyboard.press('r')
   await expect(page.locator('#planets button')).toHaveText(['Cinder','Pelagos','Vesper'])
   expect(errors).toEqual([])
+})
+
+test('the overview keeps a lone planet centered as it coasts beyond the old origin',async({page})=>{
+  await page.emulateMedia({reducedMotion:'reduce'})
+  await page.setViewportSize({width:1280,height:720})
+  await page.goto('/?scene=event-horizon')
+  await expect(page.locator('canvas')).toHaveAttribute('data-ready','true')
+  await page.keyboard.press('x')
+  const planet=page.locator('#planets button')
+  await expect(planet).toHaveCount(1)
+  await expect(planet).toHaveAttribute('aria-pressed','false')
+  await page.locator('#orbits').click()
+  for(const seconds of [1.5,4]){
+    await page.waitForFunction(t=>parseFloat(document.querySelector('time')!.dateTime.slice(2))>=t,seconds)
+    await expect(planet).toBeVisible()
+    const x=await planet.evaluate(el=>{
+      const rect=el.getBoundingClientRect()
+      return rect.left+rect.width/2
+    })
+    expect(x).toBeCloseTo(640,0)
+  }
 })

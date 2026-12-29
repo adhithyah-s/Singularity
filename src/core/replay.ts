@@ -68,8 +68,9 @@ export function validateReplay(text:string):Recording{
     prior=entry.tick
     switch(a.type){
       case 'create':case 'release':
-        keys(a,'type body')
+        keys(a,a.balance===true?'type body balance':'type body')
         checkBody(a.body)
+        if(a.balance)valid(a.body.star)
         if(a.type==='create')valid(!a.body.neutron)
         if(a.type==='release'){valid(held);held=false}
         break

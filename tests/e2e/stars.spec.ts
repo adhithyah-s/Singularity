@@ -1,4 +1,6 @@
 import { test,expect } from './fixtures'
+import { readFile } from 'node:fs/promises'
+import type { Recording } from '../../src/core/replay'
 
 test('form a star, track it, merge with the Sun and reset with the controls hidden',async({page})=>{
   const errors:string[]=[]
@@ -17,6 +19,7 @@ test('form a star, track it, merge with the Sun and reset with the controls hidd
   await page.mouse.up()
   await expect(page.locator('#planets button')).toHaveCount(3)
   await page.mouse.down()
+  await expect(page.locator('#mass span')).toContainText('Binary orbit')
   await expect(page.locator('#mass span')).toContainText('2.40 M☉')
   await page.mouse.up()
   await expect(page.locator('#forecast')).toHaveValue('Sirius')
@@ -41,6 +44,35 @@ test('form a star, track it, merge with the Sun and reset with the controls hidd
   await page.keyboard.press('1')
   await expect(page.locator('#planetTool')).toHaveAttribute('aria-pressed','true')
   expect(errors).toEqual([])
+})
+
+test('placing a massive companion gives the Sun the wider orbit without launching the system',async({page})=>{
+  await page.emulateMedia({reducedMotion:'reduce'})
+  await page.setViewportSize({width:1280,height:720})
+  await page.goto('/?view=system&seed=42')
+  await expect(page.locator('canvas')).toHaveAttribute('data-ready','true')
+  await page.keyboard.press('2')
+  await page.mouse.move(395,253)
+  await page.mouse.down()
+  await expect(page.locator('#mass span')).toContainText('2.40 M')
+  await page.mouse.up()
+  await expect(page.locator('#planets .stellar')).toHaveCount(1)
+  await page.locator('#orbits').click()
+  await page.waitForFunction(()=>parseFloat(document.querySelector('time')!.dateTime.slice(2))>=2)
+  await page.locator('#orbits').click()
+  await page.locator('#settings').click()
+  await page.locator('#showFiles').click()
+  const download=page.waitForEvent('download')
+  await page.locator('#saveRun').click()
+  const run:Recording=JSON.parse(await readFile(await (await download).path(),'utf8'))
+  const bodies=run.snapshot.bodies
+  const sun=bodies[0],companion=bodies.find(b=>b.id===4)!
+  expect(companion.mass).toBeCloseTo(240)
+  expect(Math.hypot(...sun.velocity)/Math.hypot(...companion.velocity)).toBeCloseTo(2.4,1)
+  for(let k=0;k<3;k++){
+    const momentum=bodies.reduce((sum,b)=>sum+b.mass*b.velocity[k],0)
+    expect(momentum).toBeCloseTo(0,8)
+  }
 })
 
 test('assisted placement stays centered on a moving companion after a stellar merger',async({page})=>{

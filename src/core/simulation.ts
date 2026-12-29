@@ -1,6 +1,6 @@
 import { Paths, ticksPerSecond } from '../simulation/paths'
 import { leapfrog, type Body, type Vector } from '../simulation/gravity'
-import { impactPair,maxBodies,placementError,replayLimit } from '../simulation/placement'
+import { balanceStar,impactPair,maxBodies,placementError,replayLimit } from '../simulation/placement'
 import { collisionStep,type Impact } from '../simulation/collisions'
 import { Debris } from '../simulation/debris'
 import { SystemScale } from '../simulation/scale'
@@ -19,14 +19,14 @@ export type Command=
   | {type:'toggle'}
   | {type:'speed', step:1|-1}
   | {type:'reset'}
-  | {type:'create',body:Body}
+  | {type:'create',body:Body,balance?:true}
   | {type:'removeHole'}
   | {type:'stage'}
   | {type:'supernova',id:number}
   | {type:'scale',pivot:Vector,factor:number}
   | {type:'endScale',cancel:boolean}
   | {type:'hold',id:number}
-  | {type:'release',body:Body}
+  | {type:'release',body:Body,balance?:true}
   | {type:'cancel'}
   | {type:'velocity', id:number, value:Vector}
 
@@ -267,6 +267,7 @@ export class Simulation {
           const body=cmd.body
           if(placementError(this.bodies,body,-1,this.playback?replayLimit:this.bodyLimit)||body.id!==this.nextId) break
           this.log(cmd)
+          if(cmd.balance) balanceStar(this.bodies,body,this.debris.rocks)
           this.add(body)
           break
         }
@@ -308,6 +309,7 @@ export class Simulation {
           const saved=this.bodies[slot]
           if(saved&&body.id===this.held&&!placementError(this.bodies,body,this.held)){
             this.log(cmd)
+            if(cmd.balance&&saved.star) balanceStar(this.bodies,body,this.debris.rocks)
             saved.position=body.position
             saved.velocity=body.velocity
             this.paths.restart(slot)

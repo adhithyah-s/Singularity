@@ -4,6 +4,7 @@ import * as T from 'three'
 import { planets } from '../simulation/firstLight'
 import type { Body } from '../simulation/gravity'
 import type { Simulation } from '../core/simulation'
+import { Overview } from './overview'
 import { labelOffset,primary } from '../simulation/horizon'
 import type { Impact } from '../simulation/collisions'
 import { impactEffects } from './impacts'
@@ -89,8 +90,11 @@ function orbitGuide(color:T.Vector3){
     h.crossVectors(radial,velocity)
     radial.normalize()
     transverse.crossVectors(h,radial).normalize()
+    // Relative elements describe the full separation. Each star traces
+    // its own mass-scaled ellipse about the pair's common focus.
+    if(body.star)mesh.position.lerp(e.fromArray(body.position),body.mass/mu)
     e.crossVectors(velocity,h).multiplyScalar(1/mu).sub(radial)
-    conic.set(h.lengthSq()/mu,e.dot(radial),e.dot(transverse))
+    conic.set(h.lengthSq()/mu*(body.star?star.mass/mu:1),e.dot(radial),e.dot(transverse))
     material.uniforms.pixels.value.set(width,height)
     return e.lengthSq()<.99 && conic.x>.02
   }}
@@ -192,12 +196,14 @@ export function createSystem(maps:ReturnType<typeof createMaps>,weatherOffset:T.
   }
   const colors=[new T.Vector3(1,.55,.26),new T.Vector3(.35,.68,1),new T.Vector3(.39,.88,.93)]
   const prediction=ribbon(new T.Vector3(1,.66,.22),true)
-  const solarTrail=ribbon(new T.Vector3(1,.5,.17))
+  const solarColor=new T.Vector3(1,.5,.17)
+  const solarTrail=ribbon(solarColor)
+  const solarGuide=orbitGuide(solarColor)
   const markers=forecastMarkers()
   const orbitFrame=new OrbitFrame()
   const showPaths=document.querySelector<HTMLInputElement>('#showPaths')!
   const forecast=document.querySelector<HTMLSelectElement>('#forecast')!
-  scene.add(prediction.mesh,markers.mesh,solarTrail.mesh)
+  scene.add(prediction.mesh,markers.mesh,solarTrail.mesh,solarGuide.mesh)
   const sphere=new T.SphereGeometry(1,80,48)
   function makeBody(i:number){
     const body=new T.Mesh(sphere,surface(planetSurface+stormSurface+lavaSurface+planet))
@@ -285,8 +291,7 @@ export function createSystem(maps:ReturnType<typeof createMaps>,weatherOffset:T.
   let previousBreakup:Tracking['breakup']
   const captureShift=new T.Vector3()
   let previousSubject=-1,captureTime=-Infinity,captureDistance=0
-  const overviewCenter=new T.Vector3(),desiredShift=new T.Vector3()
-  let previousSeconds=-1
+  const overview=new Overview()
   let resets=sim.resets
   const correction=new T.Vector3()
   let editing=false,lastTime=0
@@ -347,7 +352,7 @@ export function createSystem(maps:ReturnType<typeof createMaps>,weatherOffset:T.
     const draft=editor.draft
     const sourceStar=draft?.star&&states[editor.grabbed]===primaryStar?draft:primaryStar
     const candidate=editor.preview
-    paths.refresh(candidate)
+    paths.refresh(candidate,editor.balance)
     const tick=t*ticksPerSecond
     orbitFrame.clear()
     let fixedStar=-1
@@ -392,26 +397,16 @@ export function createSystem(maps:ReturnType<typeof createMaps>,weatherOffset:T.
       for(const mesh of [guide.mesh,trail.mesh]){mesh.geometry.dispose();mesh.material.dispose()}
     }
     let focus=weights.reduce((a,b)=>a+b,0)
-    // Smooth the world-space target so the Sun can fall across the frame
-    // without dragging the camera with it or snapping on capture.
-    desiredShift.setScalar(0)
-    let mass=0
-    for(const b of states){
-      desiredShift.addScaledVector(target.fromArray(b.position).sub(center),b.mass)
-      mass+=b.mass
-    }
-    desiredShift.divideScalar(mass||1).clampLength(0,22).add(center)
     if(resets!==sim.resets){
-      previousSubject=previousSeconds=-1
+      overview.reset()
+      previousSubject=-1
       captureTime=-Infinity
       previousBreakup=undefined
       editing=false
       correction.setScalar(0)
       resets=sim.resets
     }
-    if(previousSeconds<0||t<previousSeconds||t===0) overviewCenter.copy(first?center:desiredShift)
-    else overviewCenter.lerp(desiredShift,1-Math.exp(-Math.min(.1,t-previousSeconds)*2.5))
-    previousSeconds=t
+    const overviewCenter=overview.update(states,t,host)
     target.copy(overviewCenter).multiplyScalar(1-focus)
     // A followed planet has vanished. Coast with the cloud from the last
     // rendered focus point, then open out smoothly on simulation time.
@@ -459,7 +454,10 @@ export function createSystem(maps:ReturnType<typeof createMaps>,weatherOffset:T.
     if(!candidate&&sinceHit<.78&&latest?.kind==='merge'&&states[selected]?.id===latest.survivor){
       prediction.mesh.visible=markers.mesh.visible=false
     }
-    solarTrail.mesh.visible=showPaths.checked&&!!hole&&first===1&&!closeHole&&editor.grabbed!==0
+    const companion=first&&showPaths.checked&&editor.grabbed!==0?dominantStar(states,states[0]):undefined
+    solarTrail.mesh.visible=!!companion?.mass&&!closeHole
+    solarGuide.mesh.material.uniforms.opacity.value=.52*(1-focus)
+    solarGuide.mesh.visible=!!companion?.star&&focus<1&&companion.id!==draft?.id&&solarGuide.update(companion,states[0],width,height)
     if(solarTrail.mesh.visible) solarTrail.update(paths,0,tick,w,h,orbitFrame)
     if(prediction.mesh.visible){
       prediction.update(paths,selected,tick,w,h,orbitFrame)
@@ -706,7 +704,7 @@ export function createSystem(maps:ReturnType<typeof createMaps>,weatherOffset:T.
     horizon.dispose()
     forming.atmosphere.material.dispose()
     for(const {body} of worlds) body.atmosphere.material.dispose()
-    for(const item of [background,field,...sources.flatMap(s=>[s.star,s.halo]),rings,forming,tether,dust,markers.mesh,prediction.mesh,solarTrail.mesh,...worlds.flatMap(w=>[w.body,w.guide.mesh,w.trail.mesh])]){
+    for(const item of [background,field,...sources.flatMap(s=>[s.star,s.halo]),rings,forming,tether,dust,markers.mesh,prediction.mesh,solarTrail.mesh,solarGuide.mesh,...worlds.flatMap(w=>[w.body,w.guide.mesh,w.trail.mesh])]){
       item.geometry.dispose()
       item.material.dispose()
     }

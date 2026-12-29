@@ -54,6 +54,7 @@ export class PlanetEditor {
   settling=false
   reduced:{readonly matches:boolean}=matchMedia('(prefers-reduced-motion: reduce)')
   draft?:Body
+  balance=false
   progress=0
   constructor(private canvas:HTMLCanvasElement,readonly camera:T.PerspectiveCamera,private sim:Simulation){}
   get active(){return this.pointer!==-1}
@@ -199,6 +200,7 @@ export class PlanetEditor {
     }
     const host=dominantStar(bodies,this.draft)
     const assisted=launch(host,this.draft,this.sweep.velocity(time),!!host.mass&&this.assisted&&target<0)
+    this.balance=assisted&&!!this.draft.star
     this.error=placementError(bodies,this.draft,this.heldId,this.sim.bodyLimit)
     this.meter.hidden=false
     this.meter.dataset.invalid=String(!!this.error)
@@ -206,7 +208,7 @@ export class PlanetEditor {
     this.meter.style.setProperty('--fill',(held?360:this.progress*360)+'deg')
     this.meter.style.transform='translate3d('+this.x+'px,'+this.y+'px,0)'
     const speed=Math.hypot(...this.draft.velocity)
-    const assistLabel=host.id?'Orbit '+bodyName(host.id,host.star,host.hole):'Orbit assist'
+    const assistLabel=host.id?'Orbit '+bodyName(host.id,host.star,host.hole):this.balance?'Binary orbit':'Orbit assist'
     const result=bodies[target]?.hole?'Capture by black hole':target>=0?'Impact with '+bodyName(bodies[target].id,bodies[target].star):assisted?assistLabel:speed.toFixed(1)+' u/s'
     const text=this.meter.querySelector('span')!
     const mass=this.draft.neutron?'Neutron star · '+(this.draft.mass/100).toFixed(2)+' M☉':
@@ -232,7 +234,7 @@ export class PlanetEditor {
       this.lastThrow=Math.hypot(...this.sweep.velocity(e.timeStamp))>=throwThreshold?this.draft.id:-1
       if(e.pointerType==='hand'&&this.grabbed<0&&!this.draft.star&&this.lastThrow>=0)this.handThrows++
       released=this.grabbed
-      this.sim.enqueue({type:this.grabbed<0?'create':'release',body:this.draft})
+      this.sim.enqueue({type:this.grabbed<0?'create':'release',body:this.draft,...(this.balance?{balance:true}:{})})
       this.heldId=-1
     }else if(this.error){
       this.status.textContent=this.error
@@ -251,6 +253,7 @@ export class PlanetEditor {
     this.heldId=-1
     this.pointer=-1
     this.draft=undefined
+    this.balance=false
     this.error=''
     this.meter.hidden=true
     delete this.canvas.dataset.edit

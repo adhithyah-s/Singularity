@@ -1,6 +1,7 @@
 import type { Body,Vector } from './gravity'
 import type { SystemScale } from './scale'
 import { collisionStep,type Impact } from './collisions'
+import { balanceStar } from './placement'
 
 export const ticksPerSecond=120
 export const stride=ticksPerSecond/30
@@ -79,14 +80,16 @@ export class Paths {
     }
   }
   private preview=false
-  refresh(candidate?:Body){
+  refresh(candidate?:Body,balance=false){
     if(!candidate&&!this.preview&&this.epoch>=0 && this.tick-this.epoch<refreshTicks) return
     this.preview=!!candidate
     this.epoch=this.tick
     const copy=structuredClone(this.bodies)
     if(candidate){
       const i=copy.findIndex(b=>b.id===candidate.id)
-      copy[i<0?copy.length:i]=structuredClone(candidate)
+      const draft=structuredClone(candidate)
+      if(balance)balanceStar(copy,draft)
+      copy[i<0?copy.length:i]=draft
     }
     while(this.ahead.length<copy.length) this.ahead.push(new Float64Array((horizon+1)*3))
     if(this.impacts.length<copy.length) this.impacts=new Float64Array(copy.length)
